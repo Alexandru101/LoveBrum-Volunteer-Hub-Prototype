@@ -12,16 +12,12 @@ export default async function setup_page() {
   const current_page_url = window.location.pathname.split("/").pop() || "index.html";
  
   const load_page_func = WEBPAGES[current_page_url]; 
-  if (typeof load_page_func !== "function") {
+  if (typeof load_page_func !== "function")
     throw_page_error(FILENAME, setup_page.name, `No module registered for the current page -> ${current_page_url}`);
-    return;
-  }
 
   const page_module = await load_page_func();
-  if (typeof page_module.default !== "function") {
+  if (typeof page_module.default !== "function")
     throw_page_error(FILENAME, setup_page.name, `This page module has no valid default function exported -> ${current_page_url}`);
-    return;
-  }
 
   await page_module.default();
 };
