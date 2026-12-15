@@ -1,16 +1,51 @@
-/* Variables goes here */
+:root {
+  --lb-red: #EF4C46;
+  --lb-dark-red: #9C1C23;
+  --lb-grey: #6D6E71;
+  --lb-black: #000000;
+  --lb-white: #FFFFFF;
+
+  --font-display: "MARTIN", Arial, sans-serif;
+  --font-body: "Sofia Pro", "Nunito Sans", Arial, sans-serif;
+}
+
 @font-face {
-  font-family: "martin";
-  src: url("../assets/fonts/MARTIN-Regular.otf");
+  font-family: "MARTIN";
+  src: url("assets/fonts/MARTIN-Regular.otf") format("opentype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
-:root {}
-
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+html {
+    scroll-behavior: smooth;
+}
+body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--lb-dark-red);
+  background: var(--lb-white);
+}
+
+/* Forcing elements that have "hidden" property to be fully hidden */
+/* And not overide by the flexbox that automatically interupts it  */
+[hidden] {
+  display: none !important;
+}
+
+.container {
+  max-width: 70rem;
+  margin-inline: auto;
+  padding: 0 1.5rem;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  padding: .75rem 0;
 }
