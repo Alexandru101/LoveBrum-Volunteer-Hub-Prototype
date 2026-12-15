@@ -1,0 +1,27 @@
+import throw_page_error from "./error_handler.js";
+
+const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
+
+// Register new pages here: filename -> lazy loader for that page's module
+const WEBPAGES = {
+  "index.html": () => import("/js/webpages/home/home.js"),
+};
+
+export default async function setup_page() {
+  // If the path has no filename (e.g. '/'), then default to 'index.html'
+  const current_page_url = window.location.pathname.split("/").pop() || "index.html";
+ 
+  const load_page_func = WEBPAGES[current_page_url]; 
+  if (typeof load_page_func !== "function") {
+    throw_page_error(FILENAME, setup_page.name, `No module registered for the current page -> ${current_page_url}`);
+    return;
+  }
+
+  const page_module = await load_page_func();
+  if (typeof page_module.default !== "function") {
+    throw_page_error(FILENAME, setup_page.name, `This page module has no valid default function exported -> ${current_page_url}`);
+    return;
+  }
+
+  await page_module.default();
+};
