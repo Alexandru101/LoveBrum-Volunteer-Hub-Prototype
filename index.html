@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -10,116 +11,128 @@
 
     <script type="module" src="/js/main.js"></script>
   </head>
+
   <body>
     <!-- Navigation bar -->
-     <nav id="navbar" class="container"></nav>
-     
-     <main>
+    <nav id="navbar" class="container"></nav>
+
+    <main>
       test
-     </main>
+    </main>
 
-     <footer id="footer">
-      <div class="footer-top">
-        <h4 class="footer-box-title">ADDRESS</h4>
+    <!-- Footer -->
+    <footer id="footer">
+      <div class="footer-container container">
+        <div class="footer-top">
 
-        <address class="footer-address">
-          <p class="footer-address-text">C/O Hollywood Monster</p>
-          <p class="footer-address-text">Redfern Park Way</p>
-          <p class="footer-address-text">Tyseley</p>
-          <p class="footer-address-text">Birmingham</p>
-          <p class="footer-address-text">B11 2BF</p>
-        </address>
-      </div>
+          <!-- Address -->
+          <div class="footer-box">
+            <h4 class="footer-box-title">ADDRESS</h4>
 
-      <div class="footer-box">
-        <div class="footer-box-card">
-          <h4 class="footer-box-title">PHONE</h4>
+            <address class="footer-address">
+              <p class="footer-address-text">C/O Hollywood Monster</p>
+              <p class="footer-address-text">Redfern Park Way</p>
+              <p class="footer-address-text">Tyseley</p>
+              <p class="footer-address-text">Birmingham</p>
+              <p class="footer-address-text">B11 2BF</p>
+            </address>
+          </div>
 
-          <a
-            class="footer-link"
-            href="tel:07950 959798"
-            target="_blank"
-            rel="noreferrer"
-          >
-            07526 025237
-          </a>
+          <!-- Contact details -->
+          <div class="footer-box">
+            <div class="footer-box-card">
+              <h4 class="footer-box-title">PHONE</h4>
+
+              <a
+                class="footer-link"
+                href="tel:07526025237"
+              >
+                07526 025237
+              </a>
+            </div>
+
+            <div class="footer-box-card">
+              <h4 class="footer-box-title">EMAIL</h4>
+
+              <a
+                class="footer-link"
+                href="mailto:hello@lovebrum.org.uk"
+              >
+                hello@lovebrum.org.uk
+              </a>
+            </div>
+          </div>
+
+          <!-- Social media -->
+          <div class="footer-box">
+            <h4 class="footer-box-title">Follow us</h4>
+
+            <div class="footer-media">
+              <a
+                class="footer-link"
+                href="https://www.facebook.com/lovebrum/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Facebook
+              </a>
+
+              <a
+                class="footer-link"
+                href="https://www.instagram.com/lovebrumcharity/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Instagram
+              </a>
+
+              <a
+                class="footer-link"
+                href="https://uk.linkedin.com/company/lovebrumcharity"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LinkedIn
+              </a>
+
+              <a
+                class="footer-link"
+                href="https://x.com/LoveBrumUK"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                X
+              </a>
+
+              <a
+                class="footer-link"
+                href="https://www.youtube.com/channel/UCZmkuF8e5vLy9dXrH1Hi_TA"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                YouTube
+              </a>
+            </div>
+          </div>
         </div>
 
-        <div class="footer-box-card">
-          <h4 class="footer-box-title">EMAIL</h4>
+        <hr class="footer-divider">
 
-          <a
-            class="footer-link"
-            href="mailto:hello@lovebrum.org.uk"
-            target="_blank"
-            rel="noreferrer"
-          >
-            hello@lovebrum.org.uk
-          </a>
-        </div>
-      </div>
+        <div class="footer-bottom">
+          <p class="footer-bottom-title">
+            Copyright © LoveBrum – Charity Number: 1157505
+          </p>
 
-      <div class="footer-box">
-        <h4 class="footer-box-title">Follow us</h4>
+          <p class="footer-bottom-text">
+            LoveBrum does not vet volunteers. Each charity carries out its own checks.
+          </p>
 
-        <div class="footer-media">
-          <a
-            class="footer-link"
-            href="https://www.facebook.com/lovebrum/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Facebook
-          </a>
-
-          <a
-            class="footer-link"
-            href="https://www.instagram.com/lovebrumcharity/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Instagram
-          </a>
-
-          <a
-              class="footer__link"
-              href="https://uk.linkedin.com/company/lovebrumcharity"
-              target="_blank"
-              rel="noreferrer"
-          >
-              Linkedln
-          </a>
-
-          <a
-              class="footer__link"
-              href="https://x.com/LoveBrumUK"
-              target="_blank"
-              rel="noreferrer"    
-          >
-              X
-          </a>
-
-          <a
-              class="footer__link"
-              href="https://www.youtube.com/channel/UCZmkuF8e5vLy9dXrH1Hi_TA"
-              target="_blank"
-              rel="noreferrer"    
-          >
-              YouTube
-          </a>
-        </div>
-      </div>
-
-      <hr class="footer-divider">
-
-      <div class="footer-bottom">
-        <p class="footer-bottom-title">Copyright © LoveBrum – Charity Number: 1157505</p>
-        <p class="footer-bottom-text">LoveBrum does not vet volunteers. Each charity carries out its own checks.</p>
-
-        <p class="footer-bottom-text">
+          <p class="footer-bottom-text">
             This prototype saves your details, shortlist and hours in cookies on this device only.
+
             <span id="footer_logout">Clear my saved data</span>
-        </p>
+          </p>
+        </div>
       </div>
     </footer>
   </body>
