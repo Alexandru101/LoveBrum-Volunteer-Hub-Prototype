@@ -17,6 +17,14 @@ function set_active_link() {
             link.setAttribute("aria-current", "page");
         }
     })
+
+    if (current_page === "/") {
+        const home_link = document.querySelector('.navbar-right-links a[href="/index.html"]');
+        if (home_link) {
+            home_link.classList.add("active");
+            home_link.setAttribute("aria-current", "page");
+        }
+    }
 };
 
 function init_mobile_events() {
