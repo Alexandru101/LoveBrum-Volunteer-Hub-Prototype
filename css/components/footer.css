@@ -81,7 +81,7 @@
   color: white;
 }
 
-@media (min-width: 780px) {
+@media (min-width: 900px) {
   .footer-top {
       flex-direction: row;
       gap: 3rem;

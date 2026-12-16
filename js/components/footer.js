@@ -17,7 +17,6 @@ export default async function setup_footer() {
   const footer_HTML = await response.text();
   footer.innerHTML = footer_HTML;
 
-  // Checking if CSS module is linked. If not then I link the CSS module
   if (!document.querySelector(`link[href="${FOOTER_CSS_FILEPATH}"]`)) {
     const footer_CSS = document.createElement("link");
 

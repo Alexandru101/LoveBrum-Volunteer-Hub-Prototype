@@ -60,9 +60,9 @@ Point it at the repository root; no build command is needed.
 
 ## Credits
 
-- Icons by [Name](https://link)
+- Icons by [Name](https://lovebrum.org.uk/)
 - Fonts: Inter via Google Fonts
 
 ## License
 
-MIT (see `LICENSE`), or state the license you're using.
+This project is licensed under the [MIT License](LICENSE).

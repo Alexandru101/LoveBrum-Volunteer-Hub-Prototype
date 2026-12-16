@@ -72,7 +72,7 @@
     opacity: 1;
 }
 
-@media (min-width: 780px) {
+@media (min-width: 900px) {
     .navbar-left { flex: 1; }
     .navbar-right { flex: 3; }
 
