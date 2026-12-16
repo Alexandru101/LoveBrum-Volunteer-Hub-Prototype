@@ -76,17 +76,14 @@ export default async function setup_navbar() {
     const func_name = setup_navbar.name;
 
     const navbar = document.getElementById("navbar");
-    if (!navbar)
-        throw_page_error(FILENAME, func_name, "Not found 'navbar' element");
+    if (!navbar) throw_page_error(FILENAME, func_name, "Not found 'navbar' element");
 
     const response = await fetch(NAVBAR_HTML_FILEPATH);
-    if (!response.ok)
-        throw_page_error(FILENAME, func_name, "Failed to fetch navbar HTML");
+    if (!response.ok) throw_page_error(FILENAME, func_name, "Failed to fetch navbar HTML");
 
     const navbar_HTML = await response.text();
     navbar.innerHTML = navbar_HTML;
 
-    // Checking if CSS module is linked. If not then I link the CSS module
     if (!document.querySelector(`link[href="${NAVBAR_CSS_FILEPATH}"]`)) {
         const navbar_CSS = document.createElement("link");
 
