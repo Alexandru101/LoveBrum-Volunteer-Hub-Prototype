@@ -1,3 +1,5 @@
+[Example README - use this as a guide once project completed]
+
 # Project Name
 
 One or two sentences on what the project is and who it's for.
