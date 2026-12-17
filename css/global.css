@@ -38,23 +38,17 @@ body {
 /* Typography */
 h1, h2, h3, h4 {
   font-family: var(--font-display), var(--font-body);
-  font-size: 1rem;
   font-weight: 400;
   letter-spacing: .5px;
   line-height: 1.08;
   margin: 0 0 0.45em;
 
-  color: var(--lb-dark-red);
+  color: var(--lb-red);
 }
-h1 {
-  font-size: clamp(38px, 4.5vw, 48px);
-}
-h2 {
-  font-size: clamp(28px, 3.2vw, 32px);
-}
-h3 {
-  font-size: 24px;
-}
+h1 { font-size: clamp(45px, 4.5vw, 55px); }
+h2 { font-size: clamp(35px, 3.2vw, 45px); }
+h3 { font-size: 30px; }
+h4 { font-size: 25px; }
 
 /* Forcing elements that have "hidden" property to be fully hidden */
 /* And not overide by the flexbox that automatically interupts it  */
