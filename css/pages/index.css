@@ -13,6 +13,8 @@
     flex-direction: column;
     gap: .2rem;
 }
+
+/* Anything below is examples of usage*/
 .home-container {
     display: flex;
     flex-direction: column;
