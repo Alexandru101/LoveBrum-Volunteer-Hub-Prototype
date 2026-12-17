@@ -1,36 +1,47 @@
 #home {
-    padding-top: 5rem;
-    padding-bottom: 5rem;
-
+    padding-block: 4rem;
     display: flex;
     flex-direction: column;
     gap: 3.5rem;
-
-    border: 1px solid black;
 }
+
 .home-section {
     display: flex;
     flex-direction: column;
-    gap: .2rem;
+    gap: 3rem;
 }
 
-/* Anything below is examples of usage*/
-.home-container {
+.home-container-left {
+    flex: 1.1;
     display: flex;
     flex-direction: column;
+    gap: 1.5rem;
+}
+.home-box {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+}
+.home-links {
+    display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
 }
 
-.large-text {
-    font-size: 1.2rem;
-    font-weight: bold;
-    line-height: 1.5;
+.home-container-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
 }
-.medium-text {
-    font-size: .95rem;
-    line-height: 1.7;
+.home-image {
+    width: 100%;
+    display: block;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 6px;
 }
 
 @media (min-width: 900px) {
-    .home-container { flex-direction: row; }
+    .home-section { flex-direction: row; }
 }
