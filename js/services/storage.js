@@ -32,5 +32,8 @@
  *
  * Prototype limitations
  *  - Passwords are stored in plain text and the data lives in the browser,
- *    so this is mainly just for demonstrating the prototype
+ *    so this is mainly just for demonstrating the prototype and not secure
+ * 
+ * @version 1.0.0
+ * @author Alexandru Nicolae
 **/
