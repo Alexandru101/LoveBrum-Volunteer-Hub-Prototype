@@ -8,6 +8,8 @@
   --lb-dark-red: #9C1C23;
   --lb-transparent-white: #ffffffc9;
   
+  --light-very-soft-blue: #FADADA;
+
   --font-display: "MARTIN", sans-serif;
   --font-body: "Sofia Pro", "Nunito Sans", Arial, sans-serif;
 }
@@ -46,9 +48,9 @@ h1, h2, h3, h4 {
 }
 
 h1 { font-size: clamp(2.5rem, 4.2vw, 3.15rem); }
-h2 { font-size: clamp(2.1rem, 3.2vw, 2.6rem); }
-h3 { font-size: 1.75rem; }
-h4 { font-size: 1.4rem; }
+h2 { font-size: clamp(2rem, 3.2vw, 2.5rem); }
+h3 { font-size: clamp(1.5rem, 2.4vw, 1.875rem); }
+h4 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); }
 
 /* Forcing elements that have "hidden" property to be fully hidden */
 /* And not overide by the flexbox that automatically interupts it  */
@@ -72,23 +74,29 @@ h4 { font-size: 1.4rem; }
   font-weight: bold;
 }
 
+.light-text-fade {
+  opacity: .8;
+}
+
 .medium-text {
   font-size: 1.2rem;
 }
 .small-medium-text {
   font-size: 1.1rem;
 }
+.small-text {
+  font-size: .9rem;
+}
 
 .link {
   cursor: pointer;
   font-weight: bold;
-
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  
-  border-radius: .4rem;
   text-decoration: none;
+  
+  display: inline-flex;
+  align-self: flex-start;
+
+  border-radius: .4rem;
   padding: .7rem 1.5rem;
 }
 
@@ -111,3 +119,4 @@ h4 { font-size: 1.4rem; }
   color: white;
   background: var(--lb-dark-red);
 }
+
