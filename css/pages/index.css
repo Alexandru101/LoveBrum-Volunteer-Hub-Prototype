@@ -71,8 +71,8 @@
 
     transition: transform 0.15s ease, border-color 0.15s ease;
 }
-.opportunity:hover {
-    transform: translateY(-1px);
+.opportunity-card:hover {
+    transform: translateY(-3px);
     border-color: var(--lb-dark-red);
 }
 .opportunity-title {
