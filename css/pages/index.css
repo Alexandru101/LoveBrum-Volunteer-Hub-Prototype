@@ -69,10 +69,9 @@
     padding: 1.8rem;
     gap: .3rem;
 
-    transition: transform 0.15s ease, border-color 0.15s ease;
+    transition: border-color 0.15s ease;
 }
 .opportunity-card:hover {
-    transform: translateY(-3px);
     border-color: var(--lb-dark-red);
 }
 .opportunity-title {
@@ -104,6 +103,78 @@
 }
 .home-content {
     flex: 1.1;
+}
+
+.step-card {
+    position: relative;
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    border: 1px solid var(--light-very-soft-blue);
+    border-top: 3px solid var(--lb-dark-red);
+    border-radius: .5rem;
+
+    color: var(--lb-dark-red);
+    text-decoration: none;
+    padding: 2rem 1.5rem;
+    gap: .2rem;
+
+    transition: transform 0.2s ease;
+}
+.step-card:hover {
+    transform: translateY(-3px);
+}
+.step-number {
+    position: absolute;
+    top: -1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+
+    height: 2.3rem;
+    width: 2.3rem;
+    font-weight: bold;
+
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+
+    color: white;
+    background: var(--lb-red);
+}
+.step-icon-circle {
+    margin-top: .5rem;
+    height: 4rem;
+    width: 4rem;
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+
+    background: #FCE5E2;
+}
+.step-icon-circle img {
+    height: 2.1875rem;
+    width: 2.1875rem;
+}
+.step-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+.step-desc {
+    font-size: .9rem;
+    text-align: center;
+}
+.step-link {
+    margin-top: auto;
+    padding-top: 2rem;
+    font-size: 1rem;
+    font-weight: bold;
+    color: var(--lb-red);
 }
 
 @media (min-width: 900px) {

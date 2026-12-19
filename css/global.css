@@ -8,7 +8,7 @@
   --lb-light-blue: #9fd8fd;
   --lb-dark-red: #9C1C23;
   --lb-transparent-white: #ffffffc9;
-  
+ 
   --light-very-soft-blue: #FADADA;
 
   --font-display: "MARTIN", sans-serif;
@@ -76,11 +76,16 @@ h6 { font-size: clamp(1rem, 1.2vw, 1.125rem); }
 .bold-text {
   font-weight: bold;
 }
-
 .light-text-fade {
   opacity: .8;
 }
+.centerd-text {
+  text-align: center;
+}
 
+.large-text {
+  font-size: 3rem;
+}
 .medium-text {
   font-size: 1.2rem;
 }
