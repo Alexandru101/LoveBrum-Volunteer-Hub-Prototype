@@ -3,11 +3,14 @@
   --lb-grey: #6D6E71;
   --lb-black: #000000;
   --lb-white: #FFFFFF;
+  --lb-surface: #FFF6F5;
 
   --lb-light-blue: #9fd8fd;
   --lb-dark-red: #9C1C23;
   --lb-transparent-white: #ffffffc9;
-  
+ 
+  --light-very-soft-blue: #FADADA;
+
   --font-display: "MARTIN", sans-serif;
   --font-body: "Sofia Pro", "Nunito Sans", Arial, sans-serif;
 }
@@ -31,30 +34,26 @@ html {
 body {
   font-family: var(--font-body);
   font-size: 1rem;
+  line-height: 1.7;
   color: var(--lb-dark-red);
   background: var(--lb-white);
 }
 
 /* Typography */
-h1, h2, h3, h4 {
+h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display), var(--font-body);
-  font-size: 1rem;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: .5px;
-  line-height: 1.08;
-  margin: 0 0 0.45em;
+  line-height: 1.12;
+  color: var(--lb-red);
+}
 
-  color: var(--lb-dark-red);
-}
-h1 {
-  font-size: clamp(38px, 4.5vw, 48px);
-}
-h2 {
-  font-size: clamp(28px, 3.2vw, 32px);
-}
-h3 {
-  font-size: 24px;
-}
+h1 { font-size: clamp(2.25rem, 4.2vw, 3rem); }
+h2 { font-size: clamp(1.75rem, 3vw, 2.25rem); }
+h3 { font-size: clamp(1.5rem, 2.4vw, 1.875rem); }
+h4 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); }
+h5 { font-size: clamp(1.125rem, 1.5vw, 1.25rem); }
+h6 { font-size: clamp(1rem, 1.2vw, 1.125rem); }
 
 /* Forcing elements that have "hidden" property to be fully hidden */
 /* And not overide by the flexbox that automatically interupts it  */
@@ -73,3 +72,59 @@ h3 {
   align-items: center;
   padding: .75rem 0;
 }
+
+.bold-text {
+  font-weight: bold;
+}
+.light-text-fade {
+  opacity: .8;
+}
+.centerd-text {
+  text-align: center;
+}
+
+.large-text {
+  font-size: 3rem;
+}
+.medium-text {
+  font-size: 1.2rem;
+}
+.small-medium-text {
+  font-size: 1.1rem;
+}
+.small-text {
+  font-size: .9rem;
+}
+
+.link {
+  cursor: pointer;
+  font-weight: bold;
+  text-decoration: none;
+  
+  display: inline-flex;
+  align-self: flex-start;
+
+  border-radius: .4rem;
+  padding: .7rem 1.5rem;
+}
+
+.link-primary {
+  color: white;
+  background: var(--lb-red);
+  transition: background 0.2s ease;
+}
+.link-primary:hover {
+  background: var(--lb-dark-red);
+}
+
+.link-secondary {
+  border: 1px solid var(--lb-dark-red);
+  color: var(--lb-dark-red);
+  background: white;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+.link-secondary:hover {
+  color: white;
+  background: var(--lb-dark-red);
+}
+

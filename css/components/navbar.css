@@ -54,8 +54,8 @@
 }
 .navbar-right-links a.active {
     text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 8px;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 13px;
 }
 .navbar-overlay {
     visibility: hidden;
