@@ -1,5 +1,5 @@
 #home {
-    padding-block: 4rem;
+    padding-block: var(--block-padding);
     display: flex;
     flex-direction: column;
     gap: 10rem;

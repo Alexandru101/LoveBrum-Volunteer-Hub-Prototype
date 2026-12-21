@@ -16,8 +16,182 @@
 
         <!-- Main page content -->
         <main id="registration" class="container">
-            <!-- TODO -->
-            <!-- Style registration page -->
+            <form class="signup" method="post" aria-labelledby="signup-title">
+                <header class="registration-header">
+                    <h1 id="signup-title">Create an account</h1>
+                    <p>We verify volunteer accounts using an email address and a UK home address.</p>
+                </header>
+
+                <fieldset class="radio-group" aria-label="Participation type">
+                    <label class="radio-option">
+                        <input type="radio" name="participation" value="volunteer" checked>
+                        Volunteer my skills
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="participation" value="cause">
+                        Register a grassroots cause
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="participation" value="business">
+                        Join as a local business
+                    </label>
+                </fieldset>
+
+                <div class="signup-fields">
+                    <div class="form-field">
+                        <label for="signup-name">Your full name</label>
+                        <input
+                            type="text"
+                            id="signup-name"
+                            name="name"
+                            placeholder="e.g. Sam Patel"
+                            autocomplete="name"
+                            maxlength="100"
+                            pattern=".*\p{L}.*"
+                            title="Please enter at least one letter"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="signup-email">Email address</label>
+                        <input
+                            type="email"
+                            id="signup-email"
+                            name="email"
+                            placeholder="e.g. sam@example.com"
+                            autocomplete="email"
+                            pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
+                            title="Enter an email address such as sam@example.com"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="signup-password">Create password</label>
+                        <input
+                            type="password"
+                            id="signup-password"
+                            name="password"
+                            placeholder="Enter a password"
+                            autocomplete="new-password"
+                            minlength="6"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="signup-age">Your age</label>
+                        <input
+                            type="number"
+                            id="signup-age"
+                            name="age"
+                            placeholder="e.g. 28"
+                            min="1"
+                            max="120"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="signup-profile-type">Volunteer profile type</label>
+                    <select id="signup-profile-type" name="profile-type" required>
+                        <option value="resident">Local resident</option>
+                        <option value="student">Student</option>
+                        <option value="job-seeker">Job seeker (DWP)</option>
+                        <option value="corporate">Corporate employee</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="signup-address">UK home address</label>
+
+                    <!-- Check the postcode in JavaScript later. -->
+                    <textarea
+                        id="signup-address"
+                        name="address"
+                        placeholder="Street, neighbourhood and postcode"
+                        rows="2"
+                        minlength="10"
+                        maxlength="250"
+                        required
+                    ></textarea>
+                </div>
+
+                <label class="checkbox-option">
+                    <input type="checkbox" name="monitoring-acknowledged" required>
+                    I understand that LoveBrum admins can view platform messages to help keep people safe.
+                </label>
+
+                <button type="submit" class="link link-primary form-submit">
+                    Create account
+                </button>
+            </form>
+
+            <div class="signin-container">
+                <form class="signin" method="post" aria-labelledby="signin-title">
+                    <header class="registration-header">
+                        <h2 id="signin-title">Sign in</h2>
+                        <p>Already have an account? Sign in to view your matches or manage your cause.</p>
+                    </header>
+
+                    <div class="form-field">
+                        <label for="signin-email">Email address</label>
+                        <input
+                            type="email"
+                            id="signin-email"
+                            name="email"
+                            placeholder="e.g. sam@example.com"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="signin-password">Password</label>
+                        <input
+                            type="password"
+                            id="signin-password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="link link-secondary form-submit">
+                        Sign in
+                    </button>
+                </form>
+
+                <aside class="demo-accounts" aria-labelledby="demo-title">
+                    <header>
+                        <h2 id="demo-title">Explore with a demo account</h2>
+                        <p>Choose a role to preview the hub. No real account is needed.</p>
+                    </header>
+
+                    <div class="demo-buttons">
+                        <button type="button" class="link link-secondary" data-role="volunteer">
+                            Volunteer
+                        </button>
+
+                        <button type="button" class="link link-secondary" data-role="charity">
+                            Charity (Tabor Living)
+                        </button>
+
+                        <button type="button" class="link link-secondary" data-role="business">
+                            Corporate / Business
+                        </button>
+
+                        <button type="button" class="link link-secondary" data-role="admin">
+                            LoveBrum Admin
+                        </button>
+                    </div>
+                </aside>
+            </div>
         </main>
 
         <!-- Footer -->
