@@ -23,7 +23,7 @@ const PREFIX = "lb_";
 const SCHEMA_VERSION = 1;
 const COLLECTIONS = [
   "users", "volunteers", "charities", "businesses",
-  "roles", "applications", "messages", "hours", "goods"
+  "roles", "applications", "messages", "hours", "goods", "manual_requests"
 ];
 
 // Admin accounts have no separate profile.
@@ -60,6 +60,7 @@ export function reset_storage() {
   COLLECTIONS.forEach(collection => write(collection, seed[collection] ?? []));
 
   logout();
+  write("site_views", 0);
   write("meta", { schema_version: SCHEMA_VERSION });
 }
 
@@ -114,6 +115,25 @@ export function create_account(user, profile = {}) {
   return { ok: true, user_id };
 }
 
+export function update_account(user_id, changes) {
+  const users = read("users");
+  const user = users.find(account => account.id === user_id);
+  if (!user) return { ok: false, error: "Account not found" };
+
+  const name = (changes.name ?? user.name).trim();
+  const email = normalize_email(changes.email ?? user.email);
+  if (!name || !email) return { ok: false, error: "Name and email are required" };
+
+  if (users.some(account => account.id !== user_id && account.email === email)) {
+    return { ok: false, error: "This email is already registered" };
+  }
+
+  user.name = name;
+  user.email = email;
+  write("users", users);
+  return { ok: true };
+}
+
 export function update_profile(user_id, changes) {
   const user = get_user(user_id);
   const key = user && PROFILE_KEY[user.type];
@@ -139,6 +159,16 @@ export function get_profile(user_id) {
   if (!key) return null;
 
   return read(key).find(profile => profile.userId === user_id) ?? null;
+}
+
+/** Match the employer entered by volunteers to the business's organisation name. */
+export function get_business_volunteers(business_id) {
+  if (get_user(business_id)?.type !== "business") return [];
+
+  const org = get_profile(business_id)?.org?.trim().toLowerCase();
+  if (!org) return [];
+
+  return read("volunteers").filter(profile => profile.employer?.trim().toLowerCase() === org);
 }
 
 export function get_session() {
@@ -240,12 +270,16 @@ export function has_applied(role_id, volunteer_id) {
   return includes_application(read("applications"), role_id, volunteer_id);
 }
 
+export function get_all_applications() {
+  return read("applications");
+}
+
 export function get_applications_for_role(role_id) {
-  return read("applications").filter(application => application.roleId === role_id);
+  return get_all_applications().filter(application => application.roleId === role_id);
 }
 
 export function get_applications_for_volunteer(volunteer_id) {
-  return read("applications").filter(application => application.volunteerId === volunteer_id);
+  return get_all_applications().filter(application => application.volunteerId === volunteer_id);
 }
 
 export function apply_to_role(role_id, volunteer_id) {
@@ -294,6 +328,12 @@ export function get_messages(role_id, volunteer_id) {
   return read("messages")
     .filter(message => message.roleId === role_id && message.volunteerId === volunteer_id)
     .sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+}
+
+export function get_messages_for_charity(charity_id) {
+  const roles = get_roles_by_charity(charity_id);
+  const role_ids = new Set(roles.map(role => role.id));
+  return get_all_messages().filter(message => role_ids.has(message.roleId));
 }
 
 export function send_message(role_id, volunteer_id, sender_id, text) {
@@ -434,6 +474,35 @@ export function claim_good(good_id, charity_id) {
   return { ok: true };
 }
 
+export function add_manual_request(volunteer_id, text) {
+  if (get_user(volunteer_id)?.type !== "volunteer") {
+    return { ok: false, error: "A volunteer account is required to request a manual search" };
+  }
+
+  const message = text?.trim();
+  if (!message) return { ok: false, error: "Enter a search request" };
+
+  const requests = get_manual_requests();
+  requests.unshift({
+    id: generate_new_id("manual_requests"),
+    volunteerId: volunteer_id,
+    text: message,
+    createdAt: get_current_time()
+  });
+
+  write("manual_requests", requests);
+  return { ok: true };
+}
+
+export function get_manual_requests() {
+  return read("manual_requests");
+}
+
+/** Count simulated site views on this device. */
+export function increment_site_views() {
+  write("site_views", read("site_views", 0) + 1);
+}
+
 export function get_admin_stats() {
   const users = read("users");
   const hours = read("hours");
@@ -443,7 +512,9 @@ export function get_admin_stats() {
     charities: users.filter(user => user.type === "charity").length,
     businesses: users.filter(user => user.type === "business").length,
     open_roles: read("roles").filter(role => role.status === "open").length,
-    applications: read("applications").length,
+    applications: get_all_applications().length,
+    manual_requests: get_manual_requests().length,
+    site_views: read("site_views", 0),
     messages: read("messages").length,
     approved_hours: sum_hours(hours),
     pending_hours: sum_hours(hours, "pending")
