@@ -19,7 +19,7 @@
             <form class="signup" method="post" aria-labelledby="signup-title">
                 <header class="registration-header">
                     <h1 id="signup-title">Create an account</h1>
-                    <p>We verify volunteer accounts using an email address and a UK home address.</p>
+                    <p>This demo saves details in your browser. Use fictional details and a password you don't use elsewhere.</p>
                 </header>
 
                 <fieldset class="radio-group" aria-label="Participation type">
@@ -29,7 +29,7 @@
                     </label>
 
                     <label class="radio-option">
-                        <input type="radio" name="participation" value="cause">
+                        <input type="radio" name="participation" value="charity">
                         Register a grassroots cause
                     </label>
 
@@ -89,10 +89,15 @@
                             id="signup-age"
                             name="age"
                             placeholder="e.g. 28"
-                            min="1"
-                            max="120"
+                            min="13"
+                            max="110"
                             required
                         >
+                    </div>
+
+                    <div class="form-field" hidden>
+                        <label for="signup-org">Organisation name</label>
+                        <input type="text" id="signup-org" name="org" autocomplete="organization" required disabled>
                     </div>
                 </div>
 
@@ -109,7 +114,6 @@
                 <div class="form-field">
                     <label for="signup-address">UK home address</label>
 
-                    <!-- Check the postcode in JavaScript later. -->
                     <textarea
                         id="signup-address"
                         name="address"
@@ -126,6 +130,7 @@
                     I understand that LoveBrum admins can view platform messages to help keep people safe.
                 </label>
 
+                <p id="signup-message" role="status" tabindex="-1" hidden></p>
                 <button type="submit" class="link link-primary form-submit">
                     Create account
                 </button>
@@ -162,6 +167,7 @@
                         >
                     </div>
 
+                    <p id="signin-message" role="status" tabindex="-1" hidden></p>
                     <button type="submit" class="link link-secondary form-submit">
                         Sign in
                     </button>
@@ -190,6 +196,7 @@
                             LoveBrum Admin
                         </button>
                     </div>
+                    <p id="demo-message" role="status" tabindex="-1" hidden></p>
                 </aside>
             </div>
         </main>
