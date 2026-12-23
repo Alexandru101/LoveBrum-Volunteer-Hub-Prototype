@@ -79,6 +79,7 @@ function setup_signup_form() {
         if (!account.ok) return show_message(message, account.error);
 
         const session = try_storage(() => login(email, password));
+        if (session.ok) document.dispatchEvent(new Event("signed-in"));
         form.reset();
         fields.participation.value = type;
         update_fields();
@@ -101,6 +102,7 @@ function setup_signup_form() {
 
 function sign_in(message, authenticate) {
     const result = try_storage(authenticate);
+    if (result.ok) document.dispatchEvent(new Event("signed-in"));
     show_message(message, result.ok ? `Signed in as ${result.user.name}.` : result.error);
     message.focus();
     return result.ok;

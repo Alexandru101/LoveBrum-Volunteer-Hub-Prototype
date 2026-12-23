@@ -1,4 +1,5 @@
 import throw_page_error from "../core/error_handler.js";
+import { get_current_user, logout } from "../services/storage.js";
 
 const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
 
@@ -26,6 +27,29 @@ function set_active_link() {
         }
     }
 };
+
+function init_account_links() {
+    const signin = document.getElementById("navbar-signin");
+    const profile = document.getElementById("navbar-profile");
+    const signout = document.getElementById("navbar-signout");
+
+    function update_links() {
+        const signed_in = Boolean(get_current_user());
+        signin.hidden = signed_in;
+        profile.hidden = !signed_in;
+        signout.hidden = !signed_in;
+    }
+
+    signout.querySelector("button").addEventListener("click", () => {
+        logout();
+        window.location.replace("/registration.html");
+    });
+
+    update_links();
+    document.addEventListener("signed-in", update_links);
+    window.addEventListener("pageshow", update_links);
+    window.addEventListener("storage", update_links);
+}
 
 function init_mobile_events() {
     const func_name = init_mobile_events.name;
@@ -94,5 +118,6 @@ export default async function setup_navbar() {
     }
 
     set_active_link();
+    init_account_links();
     init_mobile_events();
 };
