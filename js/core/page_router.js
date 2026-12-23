@@ -5,6 +5,7 @@ const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
 // Register new pages here: filename -> lazy loader for that page's module
 const WEBPAGES = {
   "index.html": () => import("/js/webpages/home/home.js"),
+  "profile.html": () => import("/js/webpages/profile/profile.js"),
   "registration.html": () => import("/js/webpages/registration/registration.js")
 };
 

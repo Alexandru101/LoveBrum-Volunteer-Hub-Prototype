@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Volunteer Hub | My profile</title>
+
+        <link rel="stylesheet" href="/css/global.css">
+        <link rel="stylesheet" href="/css/pages/profile.css">
+
+        <script type="module" src="/js/main.js"></script>
+    </head>
+
+    <body>
+        <nav id="navbar" class="container"></nav>
+
+        <main id="profile" class="container" hidden>
+            <header class="welcome">
+                <p class="eyebrow">LoveBrum &nbsp;/&nbsp; Volunteer Hub</p>
+                <h1>Welcome back, <span id="profile-name"></span></h1>
+                <p id="intro">
+                    Keep your skills and focus areas up to date for tailored matches, and log your
+                    volunteering hours for approval.
+                </p>
+
+                <div class="heart" aria-hidden="true">
+                    <svg viewBox="0 0 90 74" width="90" height="74">
+                        <path fill="currentColor" d="M45 74 9 40C-16 14 15-16 45 12 75-16 106 14 81 40Z"/>
+                    </svg>
+                </div>
+            </header>
+
+            <div id="volunteer">
+                <div class="tabs">
+                    <button type="button" aria-controls="preferences" aria-pressed="true">
+                        My profile &amp; preferences
+                    </button>
+
+                    <button type="button" aria-controls="hours" aria-pressed="false">
+                        My hours &amp; applications <span id="total"></span>
+                    </button>
+                </div>
+
+                <form id="preferences" method="post">
+                    <section class="section">
+                        <div>
+                            <h2>Personal details</h2>
+                            <p>Your contact details and where you’re based in Birmingham.</p>
+                        </div>
+
+                        <div class="card fields">
+                            <label>
+                                Full name
+                                <input
+                                    name="name"
+                                    autocomplete="name"
+                                    required
+                                    maxlength="100"
+                                    pattern=".*\p{L}.*"
+                                >
+                            </label>
+
+                            <label>
+                                Email address
+                                <input
+                                    name="email"
+                                    type="email"
+                                    autocomplete="email"
+                                    pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
+                                    required
+                                >
+                            </label>
+
+                            <label>
+                                Age
+                                <input name="age" type="number" min="13" max="110" required>
+                            </label>
+
+                            <label>
+                                Account category
+                                <select name="roleCategory">
+                                    <option value="resident">Local resident</option>
+                                    <option value="student">Student</option>
+                                    <option value="job-seeker">Job seeker (DWP)</option>
+                                    <option value="corporate">Corporate employee</option>
+                                </select>
+                            </label>
+
+                            <label class="wide">
+                                UK home address
+                                <span id="postcode" class="badge" hidden>✓ Postcode format valid</span>
+                                <textarea
+                                    name="address"
+                                    autocomplete="street-address"
+                                    rows="2"
+                                    maxlength="250"
+                                    placeholder="Include your UK postcode"
+                                    required
+                                ></textarea>
+                            </label>
+
+                            <label>
+                                Birmingham area
+                                <select name="area">
+                                    <option value="">Select an area</option>
+                                </select>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="section">
+                        <div>
+                            <h2>Volunteering preferences</h2>
+                            <p>Tell us how you’d like to help and which causes are close to your heart.</p>
+                        </div>
+
+                        <div class="card fields">
+                            <label>
+                                Preferred role type
+                                <select name="roleType"></select>
+                            </label>
+
+                            <label class="check remote">
+                                <input type="checkbox" name="remote">
+                                I am happy to volunteer remotely from home
+                            </label>
+
+                            <div class="wide">
+                                <label>
+                                    Your skills
+                                    <select id="skill">
+                                        <option value="">Select a skill to add…</option>
+                                    </select>
+                                </label>
+
+                                <div id="skills"></div>
+                            </div>
+
+                            <div class="wide causes" role="group" aria-labelledby="causes-title">
+                                <p id="causes-title">LoveBrum focus areas you care about</p>
+
+                                <label class="check">
+                                    <input type="checkbox" name="causes" value="Social Justice">
+                                    Social Justice
+                                </label>
+
+                                <label class="check">
+                                    <input type="checkbox" name="causes" value="Serious Crime">
+                                    Serious Crime
+                                </label>
+
+                                <label class="check">
+                                    <input type="checkbox" name="causes" value="Mental Health">
+                                    Mental Health
+                                </label>
+
+                                <label class="check">
+                                    <input type="checkbox" name="causes" value="People in Crisis">
+                                    People in Crisis
+                                </label>
+
+                                <label class="check">
+                                    <input type="checkbox" name="causes" value="Children and Young People">
+                                    Children and Young People
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section">
+                        <div>
+                            <h2>Availability and checks</h2>
+                            <p>Let us know what fits your schedule.</p>
+                        </div>
+
+                        <div class="card fields">
+                            <label>
+                                When are you available?
+                                <select name="window"></select>
+                            </label>
+
+                            <label>
+                                How much time can you give?
+                                <select name="time"></select>
+                            </label>
+
+                            <label>
+                                DBS status (self-reported)
+                                <select name="dbs"></select>
+                            </label>
+
+                            <label>
+                                Employer <small>Optional</small>
+                                <input name="employer" autocomplete="organization">
+                                <small>For corporate volunteering tracking.</small>
+                            </label>
+                        </div>
+                    </section>
+
+                    <div class="actions">
+                        <p role="status"></p>
+                        <button type="submit" class="link link-primary">Save profile</button>
+                    </div>
+                </form>
+
+                <section id="hours" hidden>
+                    <div class="stats">
+                        <div class="card">
+                            Approved hours
+                            <p><strong id="approved"></strong> hrs</p>
+                        </div>
+
+                        <div class="card">
+                            Pending approval
+                            <p><strong id="pending"></strong> hrs</p>
+                        </div>
+
+                        <div class="card">
+                            Active applications
+                            <p><strong id="active"></strong></p>
+                        </div>
+                    </div>
+
+                    <section class="section">
+                        <div>
+                            <h2>Log completed hours</h2>
+                            <p>
+                                Tell us what you worked on and how much time you gave. The charity will review
+                                your entry.
+                            </p>
+                        </div>
+
+                        <form id="log" class="card fields" method="post">
+                            <label class="wide">
+                                Volunteering role
+                                <select name="application" required></select>
+                            </label>
+
+                            <label>
+                                Date
+                                <input name="date" type="date" required>
+                            </label>
+
+                            <label>
+                                Hours completed
+                                <input
+                                    name="hours"
+                                    type="number"
+                                    min="0.25"
+                                    max="12"
+                                    step="0.25"
+                                    placeholder="e.g. 2.5"
+                                    required
+                                >
+                            </label>
+
+                            <label class="wide">
+                                Summary of activity
+                                <input
+                                    name="note"
+                                    placeholder="e.g. Updated youth workshop pages or helped at pantry"
+                                >
+                            </label>
+
+                            <div class="actions wide">
+                                <p role="status"></p>
+                                <button type="submit" class="link link-primary">Submit hours for approval</button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <h2 id="record-title">Hours record</h2>
+
+                    <div class="card record" tabindex="0" role="region" aria-labelledby="record-title">
+                        <table aria-labelledby="record-title">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Role</th>
+                                    <th scope="col">Hours</th>
+                                    <th scope="col">Activity</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>
