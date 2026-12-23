@@ -10,9 +10,12 @@
   --lb-transparent-white: #ffffffc9;
  
   --light-very-soft-blue: #FADADA;
+  --medium-light-grey: #737373;
 
   --font-display: "MARTIN", sans-serif;
   --font-body: "Sofia Pro", "Nunito Sans", Arial, sans-serif;
+
+  --block-padding: 3.5rem;
 }
 
 @font-face {

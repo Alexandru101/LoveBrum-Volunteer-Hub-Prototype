@@ -1,39 +1,621 @@
 /**
  * @file storage.js
- * @description Data layer for the LoveBrum Volunteer Hub prototype.
+ * Browser storage for the LoveBrum Volunteer Hub prototype.
+ * Use the exported functions to access data from the UI.
  *
- * This is the only file that reads from or writes to localStorage.
- * All other files (UI, rendering, event handling) must go through the
- * functions exported here and never touch localStorage directly.
+ * Each collection is a JSON array stored under an lb_ key.
+ * Profiles link to accounts through userId. Roles link to charities,
+ * applications link volunteers to roles, and hours link to applications.
+ * The session and schema metadata are stored separately as objects.
+ * Creation timestamps use ISO 8601 UTC strings.
  *
- * |========================|
- * |=== Data model below ===|
- * |========================|
- * 
- * (Note. 'lb' stands for 'LoveBrum' in this context)
- * Each collection is stored under its own key (prefixed "lb_") as a JSON
- * array of plain objects. Records link to each other by id only:
- *   lb_users          login accounts: { id, type, email, password, name, createdAt }
- *   lb_volunteers     volunteer profiles, linked by userId
- *   lb_charities      charity profiles, linked by userId
- *   lb_businesses     business profiles, linked by userId
- *   lb_roles          opportunities, linked to a charity by charityId
- *   lb_applications   { id, roleId, volunteerId, status, createdAt }
- *   lb_messages       messages on a role
- *   lb_hours          logged hours, linked to an application
- *   lb_session        { userId } of whoever is logged in
- *   lb_meta           { schemaVersion }
+ * Demo only. Passwords are stored in plain text. Use fictional credentials.
  *
- * Conventions
- *  - Ids are generated with newId() and prefixed by type (u_, r_, a_ ...).
- *  - Timestamps are ISO 8601 strings; format them only when displaying.
- *  - Records are closed or declined via a status field, not deleted.
- *  - Functions return plain data, never HTML.
- *
- * Prototype limitations
- *  - Passwords are stored in plain text and the data lives in the browser,
- *    so this is mainly just for demonstrating the prototype and not secure
- * 
  * @version 1.0.0
  * @author Alexandru Nicolae
-**/
+ */
+
+import throw_page_error from "../core/error_handler.js";
+
+const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
+
+const PREFIX = "lb_";
+const SCHEMA_VERSION = 1;
+const COLLECTIONS = [
+  "users", "volunteers", "charities", "businesses",
+  "roles", "applications", "messages", "hours", "goods", "manual_requests"
+];
+
+// Admin accounts have no separate profile.
+const PROFILE_KEY = {
+  volunteer: "volunteers",
+  charity: "charities",
+  business: "businesses"
+};
+
+function read(key, fallback = []) {
+  const raw = localStorage.getItem(PREFIX + key);
+  return raw === null ? fallback : JSON.parse(raw);
+}
+
+function write(key, value) {
+  localStorage.setItem(PREFIX + key, JSON.stringify(value));
+}
+
+function generate_new_id(prefix) {
+  return `${prefix}_${crypto.randomUUID()}`;
+}
+
+function get_current_time() {
+  return new Date().toISOString();
+}
+
+function normalize_email(email = "") {
+  return email.trim().toLowerCase();
+}
+
+/** Replace saved data with demo records and sign out the current user. */
+export function reset_storage() {
+  const seed = create_seed_data();
+  COLLECTIONS.forEach(collection => write(collection, seed[collection] ?? []));
+
+  logout();
+  write("site_views", 0);
+  write("meta", { schema_version: SCHEMA_VERSION });
+}
+
+export function setup_storage() {
+  const meta = read("meta", null);
+  if (meta?.schema_version !== SCHEMA_VERSION) {
+    reset_storage();
+  }
+}
+
+export function create_account(user, profile = {}) {
+  if (!Object.hasOwn(PROFILE_KEY, user.type)) {
+    return { ok: false, error: "Invalid account type" };
+  }
+
+  const email = normalize_email(user.email);
+  const name = user.name?.trim();
+  if (!email || !name || !user.password) {
+    return { ok: false, error: "Name, email and password are required" };
+  }
+
+  const users = read("users");
+  if (users.some(existing => existing.email === email)) {
+    return { ok: false, error: "This email is already registered" };
+  }
+
+  const key = PROFILE_KEY[user.type];
+  const profiles = read(key);
+  const user_id = generate_new_id("users");
+
+  const account = {
+    id: user_id,
+    type: user.type,
+    email,
+    password: user.password,
+    name,
+    createdAt: get_current_time()
+  };
+
+  // Assign userId last so form data cannot change the profile owner.
+  write(key, [...profiles, { ...profile, userId: user_id }]);
+
+  try {
+    write("users", [...users, account]);
+  } catch (error) {
+    // localStorage cannot save the profile and account in a single transaction.
+    write(key, profiles);
+    throw_page_error(FILENAME, create_account, error);
+    return { ok: false, error: "Could not save the account" };
+  }
+
+  return { ok: true, user_id };
+}
+
+export function update_account(user_id, changes) {
+  const users = read("users");
+  const user = users.find(account => account.id === user_id);
+  if (!user) return { ok: false, error: "Account not found" };
+
+  const name = (changes.name ?? user.name).trim();
+  const email = normalize_email(changes.email ?? user.email);
+  if (!name || !email) return { ok: false, error: "Name and email are required" };
+
+  if (users.some(account => account.id !== user_id && account.email === email)) {
+    return { ok: false, error: "This email is already registered" };
+  }
+
+  user.name = name;
+  user.email = email;
+  write("users", users);
+  return { ok: true };
+}
+
+export function update_profile(user_id, changes) {
+  const user = get_user(user_id);
+  const key = user && PROFILE_KEY[user.type];
+  if (!key) return { ok: false, error: "This account has no profile" };
+
+  const profiles = read(key);
+  const index = profiles.findIndex(profile => profile.userId === user_id);
+  if (index === -1) return { ok: false, error: "Profile not found" };
+
+  profiles[index] = { ...profiles[index], ...changes, userId: user_id };
+  write(key, profiles);
+
+  return { ok: true };
+}
+
+export function get_user(user_id) {
+  return read("users").find(user => user.id === user_id) ?? null;
+}
+
+export function get_profile(user_id) {
+  const user = get_user(user_id);
+  const key = user && PROFILE_KEY[user.type];
+  if (!key) return null;
+
+  return read(key).find(profile => profile.userId === user_id) ?? null;
+}
+
+/** Match the employer entered by volunteers to the business's organisation name. */
+export function get_business_volunteers(business_id) {
+  if (get_user(business_id)?.type !== "business") return [];
+
+  const org = get_profile(business_id)?.org?.trim().toLowerCase();
+  if (!org) return [];
+
+  return read("volunteers").filter(profile => profile.employer?.trim().toLowerCase() === org);
+}
+
+export function get_session() {
+  return read("session", null);
+}
+
+export function get_current_user() {
+  const session = get_session();
+  return session ? get_user(session.userId) : null;
+}
+
+export function login(email, password) {
+  const normalized_email = normalize_email(email);
+  const user = read("users").find(account =>
+    normalize_email(account.email) === normalized_email && account.password === password
+  );
+  if (!user) return { ok: false, error: "Email and password did not match" };
+
+  write("session", { userId: user.id });
+  return { ok: true, user };
+}
+
+export function logout() {
+  localStorage.removeItem(PREFIX + "session");
+}
+
+function get_role(role_id) {
+  return read("roles").find(role => role.id === role_id) ?? null;
+}
+
+export function get_open_roles() {
+  return read("roles")
+    .filter(role => role.status === "open")
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function get_featured_roles(limit = 2) {
+  return get_open_roles()
+    .filter(role => role.featured)
+    .slice(0, Math.max(0, limit));
+}
+
+/** Use the charity's current profile so edits appear on existing roles. */
+export function get_role_with_charity(role_id) {
+  const role = get_role(role_id);
+  if (!role) return null;
+
+  return { ...role, charity: get_profile(role.charityId) };
+}
+
+/** Include closed roles so their applications and hours remain accessible. */
+export function get_roles_by_charity(charity_id) {
+  return read("roles").filter(role => role.charityId === charity_id);
+}
+
+export function add_role(charity_id, role) {
+  if (get_user(charity_id)?.type !== "charity") {
+    return { ok: false, error: "A charity account is required to post a role" };
+  }
+
+  const title = role.title?.trim();
+  if (!title) return { ok: false, error: "Enter a role title" };
+
+  const roles = read("roles");
+  const role_id = generate_new_id("roles");
+
+  // Assign the ID and owner after the form fields to prevent accidental changes.
+  roles.push({
+    ...role,
+    id: role_id,
+    charityId: charity_id,
+    title,
+    status: "open",
+    featured: role.featured === true,
+    createdAt: get_current_time()
+  });
+
+  write("roles", roles);
+  return { ok: true, role_id };
+}
+
+export function close_role(role_id) {
+  const roles = read("roles");
+  const role = roles.find(role => role.id === role_id);
+  if (!role) return { ok: false, error: "Role not found" };
+
+  role.status = "closed";
+  write("roles", roles);
+  return { ok: true };
+}
+
+function includes_application(applications, role_id, volunteer_id) {
+  return applications.some(application =>
+    application.roleId === role_id && application.volunteerId === volunteer_id
+  );
+}
+
+export function has_applied(role_id, volunteer_id) {
+  return includes_application(read("applications"), role_id, volunteer_id);
+}
+
+export function get_all_applications() {
+  return read("applications");
+}
+
+export function get_applications_for_role(role_id) {
+  return get_all_applications().filter(application => application.roleId === role_id);
+}
+
+export function get_applications_for_volunteer(volunteer_id) {
+  return get_all_applications().filter(application => application.volunteerId === volunteer_id);
+}
+
+export function apply_to_role(role_id, volunteer_id) {
+  if (get_user(volunteer_id)?.type !== "volunteer") {
+    return { ok: false, error: "A volunteer account is required to apply" };
+  }
+
+  const applications = read("applications");
+  if (includes_application(applications, role_id, volunteer_id)) {
+    return { ok: false, error: "You have already applied" };
+  }
+
+  if (get_role(role_id)?.status !== "open") {
+    return { ok: false, error: "This role is no longer open" };
+  }
+
+  const application_id = generate_new_id("applications");
+  applications.push({
+    id: application_id,
+    roleId: role_id,
+    volunteerId: volunteer_id,
+    status: "pending",
+    createdAt: get_current_time()
+  });
+
+  write("applications", applications);
+  return { ok: true, application_id };
+}
+
+export function set_application_status(application_id, status) {
+  if (!["pending", "accepted", "declined"].includes(status)) {
+    return { ok: false, error: "Invalid application status" };
+  }
+
+  const applications = read("applications");
+  const application = applications.find(record => record.id === application_id);
+  if (!application) return { ok: false, error: "Application not found" };
+
+  application.status = status;
+  write("applications", applications);
+  return { ok: true };
+}
+
+/** A conversation can start before the volunteer applies for the role. */
+export function get_messages(role_id, volunteer_id) {
+  return read("messages")
+    .filter(message => message.roleId === role_id && message.volunteerId === volunteer_id)
+    .sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+}
+
+export function get_messages_for_charity(charity_id) {
+  const roles = get_roles_by_charity(charity_id);
+  const role_ids = new Set(roles.map(role => role.id));
+  return get_all_messages().filter(message => role_ids.has(message.roleId));
+}
+
+export function send_message(role_id, volunteer_id, sender_id, text) {
+  const message = text?.trim();
+  if (!message) return { ok: false, error: "Message is empty" };
+
+  const role = get_role(role_id);
+  if (!role) return { ok: false, error: "Role not found" };
+  if (get_user(volunteer_id)?.type !== "volunteer") {
+    return { ok: false, error: "Volunteer not found" };
+  }
+  if (sender_id !== volunteer_id && sender_id !== role.charityId) {
+    return { ok: false, error: "The sender is not part of this conversation" };
+  }
+
+  const messages = read("messages");
+  messages.push({
+    id: generate_new_id("messages"),
+    roleId: role_id,
+    volunteerId: volunteer_id,
+    senderId: sender_id,
+    text: message,
+    sentAt: get_current_time()
+  });
+
+  write("messages", messages);
+  return { ok: true };
+}
+
+function get_hours_for_applications(applications) {
+  const application_ids = new Set(applications.map(application => application.id));
+  return read("hours").filter(entry => application_ids.has(entry.applicationId));
+}
+
+export function get_hours_for_volunteer(volunteer_id) {
+  const applications = get_applications_for_volunteer(volunteer_id);
+  return get_hours_for_applications(applications);
+}
+
+export function get_hours_for_charity(charity_id) {
+  const roles = get_roles_by_charity(charity_id);
+  const role_ids = new Set(roles.map(role => role.id));
+  const applications = read("applications").filter(application => role_ids.has(application.roleId));
+
+  return get_hours_for_applications(applications);
+}
+
+export function sum_hours(entries, status = "approved") {
+  return entries
+    .filter(entry => entry.status === status)
+    .reduce((total, entry) => total + entry.hours, 0);
+}
+
+export function log_hours(application_id, date, hours, note = "") {
+  const duration = typeof hours === "string" ? Number(hours) : hours;
+  const valid_duration = Number.isFinite(duration) && duration >= 0.25 && duration <= 12;
+  if (!valid_duration || !Number.isInteger(duration * 4)) {
+    return { ok: false, error: "Enter 0.25 to 12 hours in 15-minute increments" };
+  }
+
+  // JavaScript can roll invalid dates into the next month.
+  const shift_date = new Date(date);
+  if (Number.isNaN(shift_date.getTime()) || shift_date.toISOString().slice(0, 10) !== date) {
+    return { ok: false, error: "Enter a valid date in YYYY-MM-DD format" };
+  }
+
+  const applications = read("applications");
+  if (!applications.some(application => application.id === application_id)) {
+    return { ok: false, error: "You can only log hours against a role you applied for" };
+  }
+
+  const entries = read("hours");
+  entries.push({
+    id: generate_new_id("hours"),
+    applicationId: application_id,
+    date,
+    hours: duration,
+    note: note.trim(),
+    status: "pending",
+    createdAt: get_current_time()
+  });
+
+  write("hours", entries);
+  return { ok: true };
+}
+
+export function approve_hours(hours_id) {
+  const entries = read("hours");
+  const entry = entries.find(record => record.id === hours_id);
+  if (!entry) return { ok: false, error: "Hours entry not found" };
+
+  entry.status = "approved";
+  write("hours", entries);
+  return { ok: true };
+}
+
+/** Include claimed items so donors can see which charity claimed them. */
+export function get_goods() {
+  return read("goods");
+}
+
+export function add_good(donor_id, item, area) {
+  if (get_user(donor_id)?.type !== "business") {
+    return { ok: false, error: "A business account is required to list goods" };
+  }
+
+  const description = item?.trim();
+  const collection_area = area?.trim();
+  if (!description || !collection_area) {
+    return { ok: false, error: "Enter an item description and collection area" };
+  }
+
+  const goods = get_goods();
+  goods.unshift({
+    id: generate_new_id("goods"),
+    donorId: donor_id,
+    item: description,
+    area: collection_area,
+    claimedBy: null,
+    createdAt: get_current_time()
+  });
+
+  write("goods", goods);
+  return { ok: true };
+}
+
+export function claim_good(good_id, charity_id) {
+  if (get_user(charity_id)?.type !== "charity") {
+    return { ok: false, error: "A charity account is required to claim goods" };
+  }
+
+  const goods = get_goods();
+  const good = goods.find(item => item.id === good_id);
+  if (!good || good.claimedBy) return { ok: false, error: "Item is not available" };
+
+  good.claimedBy = charity_id;
+  write("goods", goods);
+  return { ok: true };
+}
+
+export function add_manual_request(volunteer_id, text) {
+  if (get_user(volunteer_id)?.type !== "volunteer") {
+    return { ok: false, error: "A volunteer account is required to request a manual search" };
+  }
+
+  const message = text?.trim();
+  if (!message) return { ok: false, error: "Enter a search request" };
+
+  const requests = get_manual_requests();
+  requests.unshift({
+    id: generate_new_id("manual_requests"),
+    volunteerId: volunteer_id,
+    text: message,
+    createdAt: get_current_time()
+  });
+
+  write("manual_requests", requests);
+  return { ok: true };
+}
+
+export function get_manual_requests() {
+  return read("manual_requests");
+}
+
+/** Count simulated site views on this device. */
+export function increment_site_views() {
+  write("site_views", read("site_views", 0) + 1);
+}
+
+export function get_admin_stats() {
+  const users = read("users");
+  const hours = read("hours");
+
+  return {
+    volunteers: users.filter(user => user.type === "volunteer").length,
+    charities: users.filter(user => user.type === "charity").length,
+    businesses: users.filter(user => user.type === "business").length,
+    open_roles: read("roles").filter(role => role.status === "open").length,
+    applications: get_all_applications().length,
+    manual_requests: get_manual_requests().length,
+    site_views: read("site_views", 0),
+    messages: read("messages").length,
+    approved_hours: sum_hours(hours),
+    pending_hours: sum_hours(hours, "pending")
+  };
+}
+
+/** Show the newest messages first for safeguarding reviews. */
+export function get_all_messages() {
+  return read("messages").sort((a, b) => b.sentAt.localeCompare(a.sentAt));
+}
+
+function create_seed_data() {
+    return {
+        users: [
+            { id: "users_admin", type: "admin",     email: "admin@example.com",    password: "demo", name: "LoveBrum Team", createdAt: "2026-11-01T09:00:00.000Z" },
+            { id: "users_bob",   type: "volunteer", email: "bob@example.com",      password: "demo", name: "Bob Ross",      createdAt: "2026-11-01T09:05:00.000Z" },
+            { id: "users_tabor", type: "charity",   email: "tabor@example.com",    password: "demo", name: "Sharon Fear",   createdAt: "2026-11-01T09:10:00.000Z" },
+            { id: "users_bsn",   type: "charity",   email: "bsn@example.com",      password: "demo", name: "BSN Team",      createdAt: "2026-11-01T09:15:00.000Z" },
+            { id: "users_biz",   type: "business",  email: "business@example.com", password: "demo", name: "Jo Whitfield",  createdAt: "2026-11-02T10:00:00.000Z" }
+        ],
+
+        volunteers: [
+            {
+                userId: "users_bob", age: 26, area: "Edgbaston", remote: true,
+                skills: ["Web development", "Social media", "Befriending and support"],
+                causes: ["Serious Crime", "People in Crisis"],
+                window: "Weekday evenings", time: "1-3 hours a week",
+                dbs: "No DBS", employer: "Midlands Mutual"
+            }
+        ],
+
+        charities: [
+            {
+                userId: "users_tabor",
+                org: "Tabor Living",
+                area: "Central Birmingham",
+                contact: "hello@taborliving.example",
+                mission: "Safe accommodation and support for people at risk of homelessness",
+                consent: true,
+                status: "approved"
+            },
+            {
+                userId: "users_bsn",
+                org: "Birmingham Says No",
+                area: "Central Birmingham",
+                contact: "hello@birminghamsaysno.example",
+                mission: "Knife crime prevention charity educating and mentoring young people",
+                consent: true,
+                status: "approved"
+            }
+        ],
+
+        businesses: [
+            {
+                userId: "users_biz",
+                org: "Midlands Mutual",
+                employees: 120,
+                contact: "community@midlandsmutual.example",
+                interests: "Skills mentoring and surplus equipment"
+            }
+        ],
+
+        roles: [
+            {
+                id: "roles_tabor", charityId: "users_tabor", status: "open", featured: true, createdAt: "2026-11-05T09:00:00.000Z",
+                title: "Accommodation & Crisis Support Volunteer",
+                cause: "People in Crisis", area: "Central Birmingham", remote: false,
+                window: "Flexible", time: "1-3 hours a week",
+                skills: ["Befriending and support", "Kitchen and catering"],
+                needed: 4, under18: false,
+                description: "Support Tabor Living's emergency accommodation project",
+                duties: ["Welcoming residents", "Assisting with meals", "Offering encouraging conversation"]
+            },
+            {
+                id: "roles_bsn", charityId: "users_bsn", status: "open", featured: true, createdAt: "2026-11-06T09:00:00.000Z",
+                title: "Website & Youth Outreach Digital Volunteer",
+                cause: "Serious Crime", area: "Central Birmingham", remote: true,
+                window: "Flexible", time: "Flexible",
+                skills: ["Web development", "Social media"],
+                needed: 1, under18: true,
+                description: "Keep the Birmingham Says No website clear and up to date",
+                duties: ["Updating website content", "Routine maintenance", "Improving mobile usability"]
+            }
+        ],
+
+        applications: [
+            { id: "applications_1", roleId: "roles_tabor", volunteerId: "users_bob", status: "accepted", createdAt: "2026-11-10T18:10:00.000Z" }
+        ],
+
+        messages: [
+            { id: "messages_1", roleId: "roles_tabor", volunteerId: "users_bob", senderId: "users_bob",   text: "Hi team, I can help on weekday evenings.",                  sentAt: "2026-11-10T18:15:00.000Z" },
+            { id: "messages_2", roleId: "roles_tabor", volunteerId: "users_bob", senderId: "users_tabor", text: "Thanks Bob! We'll send over the induction details soon.", sentAt: "2026-11-11T10:05:00.000Z" }
+        ],
+
+        hours: [
+            { id: "hours_1", applicationId: "applications_1", date: "2026-11-18", hours: 3,   note: "Helped serve the evening meal",   status: "approved", createdAt: "2026-11-18T20:00:00.000Z" },
+            { id: "hours_2", applicationId: "applications_1", date: "2026-12-01", hours: 1.5, note: "Welcomed residents and tidied communal space", status: "pending",  createdAt: "2026-12-01T20:00:00.000Z" }
+        ],
+
+        goods: [
+            { id: "goods_1", donorId: "users_biz", item: "6 ergonomic desk chairs and 2 meeting tables", area: "Central Birmingham", claimedBy: null, createdAt: "2026-11-12T09:00:00.000Z" }
+        ]
+    };
+};

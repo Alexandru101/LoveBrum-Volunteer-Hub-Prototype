@@ -72,6 +72,10 @@
 }
 #footer_logout {
   cursor: pointer;
+  
+  border: none;
+  background: none;
+
   color: #dddddd;
   font-size: .9rem;
   word-spacing: -1px;
