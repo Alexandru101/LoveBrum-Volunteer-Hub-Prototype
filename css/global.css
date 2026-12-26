@@ -8,7 +8,7 @@
   --lb-light-blue: #9fd8fd;
   --lb-dark-red: #9C1C23;
   --lb-transparent-white: #ffffffc9;
- 
+
   --light-very-soft-blue: #FADADA;
   --medium-light-grey: #737373;
 
@@ -42,6 +42,15 @@ body {
   background: var(--lb-white);
 }
 
+main {
+  color: var(--lb-black);
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--lb-grey);
+  opacity: 1;
+}
+
 /* Typography */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display), var(--font-body);
@@ -51,15 +60,16 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--lb-red);
 }
 
-h1 { font-size: clamp(2.25rem, 4.2vw, 3rem); }
-h2 { font-size: clamp(1.75rem, 3vw, 2.25rem); }
-h3 { font-size: clamp(1.5rem, 2.4vw, 1.875rem); }
+main h1, main h2, main h3 { font-weight: 400; }
+
+h1 { font-size: clamp(2.25rem, 1.95rem + 1.5vw, 3rem); }
+h2 { font-size: clamp(1.75rem, 1.65rem + .5vw, 2rem); }
+main h3 { font-size: clamp(1.25rem, 1.15rem + .5vw, 1.5rem); color: var(--lb-black); }
 h4 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); }
 h5 { font-size: clamp(1.125rem, 1.5vw, 1.25rem); }
 h6 { font-size: clamp(1rem, 1.2vw, 1.125rem); }
 
-/* Forcing elements that have "hidden" property to be fully hidden */
-/* And not overide by the flexbox that automatically interupts it  */
+/* Keep flex layouts from overriding the hidden attribute. */
 [hidden] {
   display: none !important;
 }
@@ -86,24 +96,12 @@ h6 { font-size: clamp(1rem, 1.2vw, 1.125rem); }
   text-align: center;
 }
 
-.large-text {
-  font-size: 3rem;
-}
-.medium-text {
-  font-size: 1.2rem;
-}
-.small-medium-text {
-  font-size: 1.1rem;
-}
-.small-text {
-  font-size: .9rem;
-}
-
 .link {
   cursor: pointer;
+  font-size: 1.125rem;
   font-weight: bold;
   text-decoration: none;
-  
+
   display: inline-flex;
   align-self: flex-start;
 
@@ -112,6 +110,8 @@ h6 { font-size: clamp(1rem, 1.2vw, 1.125rem); }
 }
 
 .link-primary {
+  /* White on brand red needs 19px bold for AA contrast. */
+  font-size: 1.1875rem;
   color: white;
   background: var(--lb-red);
   transition: background 0.2s ease;

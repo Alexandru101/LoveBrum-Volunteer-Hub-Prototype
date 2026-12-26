@@ -22,7 +22,7 @@
     flex-direction: column;
 }
 .registration-header p {
-    color: var(--medium-light-grey);
+    color: var(--lb-grey);
     line-height: normal;
 }
 
@@ -35,7 +35,7 @@
 
     border: 1px solid var(--light-very-soft-blue);
     border-radius: 6px;
-    background-color: #fcf5f5;
+    background-color: color-mix(in srgb, var(--lb-red) 5%, transparent);
 }
 .radio-option {
     display: flex;
@@ -46,7 +46,7 @@
 .radio-option input {
     width: 1rem;
     height: 1rem;
-    accent-color: #a32a3b;
+    accent-color: var(--lb-red);
     cursor: pointer;
 }
 .radio-option:has(input:checked) {
@@ -81,10 +81,6 @@
     outline: 2px solid var(--lb-red);
     outline-offset: -1px;
 }
-.form-field small {
-    color: var(--medium-light-grey);
-    line-height: normal;
-}
 .form-field select {
     background-color: transparent;
     cursor: pointer;
@@ -98,7 +94,8 @@
     align-items: flex-start;
     gap: 0.5rem;
 
-    font-size: 0.9rem;
+    font-size: 0.875rem;
+    color: var(--lb-grey);
     cursor: pointer;
 }
 .checkbox-option input {
@@ -111,11 +108,14 @@
     cursor: pointer;
 }
 
+form [role="status"] {
+    color: var(--lb-red);
+}
+
 .form-submit {
     width: 100%;
     justify-content: center;
     font-family: inherit;
-    font-size: 1rem;
 }
 .form-submit.link-primary {
     border: 1px solid transparent;
@@ -130,6 +130,7 @@
 
 .demo-accounts {
     background-color: var(--lb-surface);
+    color: var(--lb-dark-red);
     border-radius: 0.75rem;
 }
 .demo-accounts h2 {

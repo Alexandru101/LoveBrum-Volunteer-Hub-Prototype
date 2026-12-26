@@ -1,38 +1,25 @@
-body {
-    background: #faf8f7;
-}
-
 #profile {
     --line: #e7d9d6;
-    --muted: #69595b;
-    --blush: #fceae7;
-    --wine: #682920;
+    --muted: var(--lb-grey);
+    --blush: #EF4C461A;
+    --neutral: #6D6E711A;
 
     max-width: 65rem;
     padding-block: 2.5rem 4rem;
-    font: 0.875rem/1.5 var(--font-body);
-    color: #291e20;
+    line-height: 1.5;
     overflow-wrap: anywhere;
 }
 
-#profile :is(h1, h2, .tabs button, input, textarea, select) {
+#profile :is(.tabs button, input, textarea, select) {
     font-family: inherit;
     color: inherit;
 }
 
-#profile :is(h1, h2) {
-    font-weight: 700;
-}
-
 #profile h1 {
     margin: 0.8rem 0;
-    font-size: clamp(2rem, 4vw, 2.875rem);
-    letter-spacing: -0.045em;
 }
 
 #profile h2 {
-    font-size: 1.5rem;
-    letter-spacing: -0.025em;
     line-height: 1.22;
 }
 
@@ -58,21 +45,10 @@ body {
     padding: 2rem 30% 2rem 2.25rem;
     border-radius: 1.625rem;
     background: var(--blush);
-    color: var(--wine);
-}
-
-.eyebrow {
-    color: #bd261c;
-    text-transform: uppercase;
-    font-size: 0.6875rem;
-    letter-spacing: 0.14em;
-    font-weight: 700;
 }
 
 #intro {
     max-width: 31rem;
-    font-size: 1rem;
-    color: #804740;
 }
 
 .heart,
@@ -117,13 +93,13 @@ body {
     border: none;
     border-bottom: 3px solid transparent;
     padding: 0.75rem 0;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 600;
 }
 
 #profile .tabs [aria-pressed="true"] {
     border-color: var(--lb-red);
-    color: #bd261c;
+    color: var(--lb-dark-red);
 }
 
 #total,
@@ -132,18 +108,18 @@ body {
     display: inline-block;
     border-radius: 2rem;
     padding: 0.16rem 0.55rem;
-    font-size: 0.72rem;
+    font-size: 0.875rem;
     font-weight: 600;
+    color: var(--lb-black);
 }
 
 #total {
     margin-left: 0.25rem;
-    background: #eee7e5;
+    background: var(--neutral);
 }
 
 #profile [aria-pressed="true"] #total,
 #profile #skills button {
-    color: var(--wine);
     background: var(--blush);
 }
 
@@ -177,7 +153,6 @@ body {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
-    font-size: 0.83rem;
     font-weight: 600;
 }
 
@@ -196,7 +171,7 @@ body {
     background: white;
     border: 1px solid #af9999;
     border-radius: 0.5rem;
-    font: 400 0.875rem/1.55 var(--font-body);
+    font: 400 1rem/1.55 var(--font-body);
 }
 
 #profile .fields textarea {
@@ -207,7 +182,7 @@ body {
 
 .fields small {
     margin-left: 0.35rem;
-    font-size: 0.76rem;
+    font-size: 0.875rem;
     font-weight: 400;
 }
 
@@ -221,7 +196,6 @@ body {
     display: flex;
     gap: 0.55rem;
     align-items: center;
-    font-size: 0.875rem;
     font-weight: 400;
     cursor: pointer;
 }
@@ -254,7 +228,6 @@ body {
     margin-top: 0.5rem;
     border: none;
     padding: 0.4rem 0.7rem;
-    font-size: 0.78rem;
 }
 
 #skills button::after {
@@ -274,7 +247,6 @@ body {
 #profile .actions button {
     border: none;
     border-radius: 0.6rem;
-    font-size: 0.95rem;
     min-height: 3rem;
     align-items: center;
 }
@@ -282,12 +254,16 @@ body {
 #profile button:disabled {
     cursor: default;
     background: var(--line);
-    color: var(--muted);
+    color: var(--lb-black);
 }
 
 .actions p {
     font-weight: 400;
-    color: var(--wine);
+}
+
+#postcode,
+.actions p {
+    color: var(--lb-red);
 }
 
 /* Hours summary */
@@ -304,26 +280,31 @@ body {
     padding: 1rem 1.375rem;
 }
 
+.stats .card:nth-child(-n+2),
+.record .badge {
+    color: var(--lb-red);
+}
+
 .stats p {
     margin-top: 0.5rem;
     font-weight: 400;
+    color: var(--muted);
 }
 
 .stats strong {
     font-size: 2.125rem;
-    color: #291e20;
     line-height: 1.2;
     margin-right: 0.2rem;
 }
 
-.stats .card:first-child {
-    background: var(--blush);
-    color: var(--wine);
-    border-color: #ffc6bf;
+.stats strong,
+.stats .card:first-child p {
+    color: var(--lb-black);
 }
 
-.stats .card:first-child strong {
-    color: inherit;
+.stats .card:first-child {
+    background: var(--blush);
+    border-color: #ffc6bf;
 }
 
 /* Hours record */
@@ -347,7 +328,7 @@ body {
 
 .record th {
     white-space: nowrap;
-    font-size: 0.82rem;
+    font-size: 0.875rem;
 }
 
 .record td {
@@ -372,20 +353,17 @@ body {
 }
 
 .badge {
-    background: #e9f3ec;
-    color: #226343;
+    background: var(--neutral);
     margin-left: 0.35rem;
 }
 
 .record .badge {
     margin: 0;
-    font-size: 0.76rem;
     padding: 0.25rem 0.65rem;
 }
 
 .badge.pending {
-    background: #fcf0d9;
-    color: #805000;
+    background: var(--blush);
 }
 
 /* Responsive layout */
@@ -425,7 +403,7 @@ body {
 
     .tabs button {
         flex: 1;
-        font-size: 0.85rem;
+        font-size: 0.875rem;
     }
 
     .fields,
@@ -443,7 +421,8 @@ body {
 
     .stats {
         gap: 0.4rem;
-        font-size: 0.78rem;
+        font-size: 0.875rem;
+        overflow-wrap: normal;
     }
 
     .stats .card {

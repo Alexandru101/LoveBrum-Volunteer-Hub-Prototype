@@ -12,8 +12,8 @@ const WEBPAGES = {
 export default async function setup_page() {
   // If the path has no filename (e.g. '/'), then default to 'index.html'
   const current_page_url = window.location.pathname.split("/").pop() || "index.html";
- 
-  const load_page_func = WEBPAGES[current_page_url]; 
+
+  const load_page_func = WEBPAGES[current_page_url];
   if (typeof load_page_func !== "function")
     throw_page_error(FILENAME, setup_page.name, `No module registered for the current page -> ${current_page_url}`);
 

@@ -198,10 +198,12 @@ export default function main() {
     }
 
     document.getElementById("profile").hidden = false;
+
     // A cached page or a second tab may belong to a previous session.
     function check_session() {
         if (get_current_user()?.id !== user.id) window.location.reload();
     }
+
     window.addEventListener("pageshow", check_session);
     window.addEventListener("storage", check_session);
 }
