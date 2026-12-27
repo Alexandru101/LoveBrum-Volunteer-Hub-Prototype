@@ -108,8 +108,7 @@ export function create_account(user, profile = {}) {
   } catch (error) {
     // localStorage cannot save the profile and account in a single transaction.
     write(key, profiles);
-    throw_page_error(FILENAME, create_account, error);
-    return { ok: false, error: "Could not save the account" };
+    throw_page_error(FILENAME, create_account.name, error);
   }
 
   return { ok: true, user_id };

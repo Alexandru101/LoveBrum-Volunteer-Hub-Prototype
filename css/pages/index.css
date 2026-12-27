@@ -28,6 +28,10 @@
     flex-wrap: wrap;
     gap: 1rem;
 }
+.home-links .link {
+    padding-inline: 1.25rem;
+    text-align: center;
+}
 
 .home-container-right {
     flex: 1;
@@ -45,12 +49,8 @@
 
 .home-container {
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
 }
-
-.cards-container {
+.home-container, .cards-container {
     display: flex;
     flex-direction: column;
     gap: 1rem;
@@ -65,7 +65,7 @@
     border: 1px solid var(--light-very-soft-blue);
     border-top: 3px solid var(--lb-dark-red);
     border-radius: .5rem;
-    
+
     padding: 1.8rem;
     gap: .3rem;
 
@@ -75,13 +75,11 @@
     border-color: var(--lb-dark-red);
 }
 .opportunity-title {
-    font-size: .9rem;
-    font-weight: bold;
+    font-size: .875rem;
+    color: var(--lb-grey);
     letter-spacing: .6px;
 }
 .opportunity-heading {
-    color: var(--lb-dark-red);
-    font-size: 1.7rem;
     letter-spacing: -.1px;
 }
 .opportunity-details {
@@ -118,7 +116,7 @@
     border-top: 3px solid var(--lb-dark-red);
     border-radius: .5rem;
 
-    color: var(--lb-dark-red);
+    color: var(--lb-black);
     text-decoration: none;
     padding: 2rem 1.5rem;
     gap: .2rem;
@@ -136,6 +134,7 @@
 
     height: 2.3rem;
     width: 2.3rem;
+    font-size: 1.1875rem;
     font-weight: bold;
 
     display: grid;
@@ -149,40 +148,38 @@
     margin-top: .5rem;
     height: 4rem;
     width: 4rem;
-    
+
     display: flex;
     justify-content: center;
     align-items: center;
     border-radius: 50%;
 
-    background: #FCE5E2;
+    background: color-mix(in srgb, var(--lb-red) 15%, transparent);
 }
 .step-icon-circle img {
     height: 2.1875rem;
     width: 2.1875rem;
 }
 .step-title {
+    font-family: var(--font-display);
     font-size: 1.5rem;
-    font-weight: bold;
 }
 .step-desc {
-    font-size: .9rem;
+    font-size: .875rem;
     text-align: center;
 }
 .step-link {
     margin-top: auto;
     padding-top: 2rem;
-    font-size: 1rem;
+    font-size: 1.1875rem;
     font-weight: bold;
     color: var(--lb-red);
 }
 .step-arrow {
   font-size: 1.5rem;
   display: inline-block;
-  transition: transform 0.2s ease;
 }
 
 @media (min-width: 900px) {
-    .home-section { flex-direction: row; }
-    .cards-container { flex-direction: row; }
+    .home-section, .cards-container { flex-direction: row; }
 }
