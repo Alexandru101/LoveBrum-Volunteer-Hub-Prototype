@@ -40,14 +40,30 @@ function build_profile(data) {
 
     const organisation = { org: data.org.trim(), contact: data.email.trim() };
     return data.participation === "charity"
-        ? { ...organisation, area: "", mission: "", consent: false }
+        ? { ...organisation, area: "", mission: "", consent: data.consent === "on" }
         : { ...organisation, employees: 0, interests: "" };
+}
+
+async function check_postcode(postcode, signal) {
+    const code = postcode.replace(/\s/g, "").toUpperCase();
+    const response = await fetch(`https://api.postcodes.io/postcodes/${code}`, {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]),
+        referrerPolicy: "no-referrer"
+    });
+
+    if (response.status === 404) return false;
+    if (!response.ok) throw new Error("Postcode lookup failed");
+
+    const { result } = await response.json();
+    return result.postcode.replace(/\s/g, "") === code;
 }
 
 function setup_signup_form() {
     const form = document.querySelector(".signup");
     const fields = form.elements;
     const message = document.getElementById("signup-message");
+    const submit = form.querySelector('[type="submit"]');
+    let lookup;
 
     function update_fields() {
         const volunteer = fields.participation.value === "volunteer";
@@ -56,19 +72,42 @@ function setup_signup_form() {
             field.disabled = field === fields.org ? volunteer : !volunteer;
             field.closest(".form-field").hidden = field.disabled;
         }
+
+        fields.consent.disabled = fields.participation.value !== "charity";
+        fields.consent.closest("label").hidden = fields.consent.disabled;
+        if (fields.consent.disabled) fields.consent.checked = false;
     };
 
-    function signup(event) {
+    async function signup(event) {
         event.preventDefault();
+        if (lookup) return;
 
         const data = Object.fromEntries(new FormData(form));
         const { participation: type, name, email, password } = data;
         const profile = build_profile(data);
 
-        if (type === "volunteer" && !UK_POSTCODE.test(profile.address)) {
-            return show_message(message, "Include a UK postcode in your address, for example B11 2BF.");
-        }
-        if (type !== "volunteer" && !profile.org) {
+        if (type === "volunteer") {
+            const postcode = profile.address.match(UK_POSTCODE)?.[0];
+            if (!postcode) return show_message(message, "Include a UK postcode in your address, for example B11 2BF.");
+            if (!/\p{L}/u.test(profile.address.replace(postcode, ""))) {
+                return show_message(message, "Include your street or building name with your postcode.");
+            }
+
+            lookup = new AbortController();
+            submit.disabled = true;
+            show_message(message, "Checking your postcode…");
+            try {
+                const valid = await check_postcode(postcode, lookup.signal);
+                if (lookup.signal.aborted) return;
+                if (!valid) return show_message(message, "Postcode not found. Check it and try again.");
+            } catch {
+                if (!lookup.signal.aborted) show_message(message, "We couldn't check your postcode. Please try again.");
+                return;
+            } finally {
+                lookup = null;
+                submit.disabled = false;
+            }
+        } else if (!profile.org) {
             return show_message(message, "Enter your organisation name.");
         }
 
@@ -96,7 +135,11 @@ function setup_signup_form() {
     }, true);
 
     form.querySelector(".radio-group").addEventListener("change", update_fields);
-    form.addEventListener("input", () => { message.hidden = true; });
+    form.addEventListener("input", () => {
+        lookup?.abort();
+        message.hidden = true;
+    });
+    document.addEventListener("signed-in", () => lookup?.abort());
     form.addEventListener("submit", signup);
 };
 

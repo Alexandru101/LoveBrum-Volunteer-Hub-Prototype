@@ -105,7 +105,7 @@
 
 #total,
 .badge,
-#skills button {
+.skills button {
     display: inline-block;
     border-radius: 2rem;
     padding: 0.16rem 0.55rem;
@@ -120,7 +120,7 @@
 }
 
 #profile [aria-pressed="true"] #total,
-#profile #skills button {
+#profile .skills button {
     background: var(--blush);
     color: var(--lb-dark-red);
 }
@@ -225,19 +225,19 @@
     row-gap: 0.75rem;
 }
 
-#skills {
+.skills {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
 }
 
-#skills button {
+.skills button {
     margin-top: 0.5rem;
     border: none;
     padding: 0.4rem 0.7rem;
 }
 
-#skills button::after {
+.skills button::after {
     content: "×";
     color: var(--lb-red);
     margin-left: 0.75rem;
@@ -279,7 +279,7 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
     margin-bottom: 1.75rem;
-    color: var(--muted);
+    color: var(--lb-red);
     font-weight: 600;
 }
 
@@ -287,7 +287,6 @@
     padding: 1rem 1.375rem;
 }
 
-.stats .card:nth-child(-n+2),
 .record .badge {
     color: var(--lb-red);
 }
@@ -302,16 +301,7 @@
     font-size: 2.125rem;
     line-height: 1.2;
     margin-right: 0.2rem;
-}
-
-.stats strong,
-.stats .card:first-child p {
     color: var(--lb-black);
-}
-
-.stats .card:first-child {
-    background: var(--blush);
-    border-color: #ffc6bf;
 }
 
 /* Hours record */
@@ -373,6 +363,289 @@
     background: var(--blush);
 }
 
+/* Organisation dashboard */
+#profile.organisation {
+    max-width: 73rem;
+    padding-top: 1.75rem;
+}
+
+.organisation .welcome {
+    padding-block: 1.5rem;
+}
+
+#charity [role="status"],
+#charity a {
+    color: var(--lb-dark-red);
+    font-weight: 700;
+}
+
+#charity .guidance,
+#charity dt,
+#charity small {
+    font-size: 0.875rem;
+}
+
+#profile.organisation h1 {
+    margin: 0.375rem 0;
+}
+
+.organisation #intro {
+    max-width: none;
+}
+
+.organisation .heart {
+    width: 10rem;
+    right: 5%;
+}
+
+.organisation .heart svg {
+    width: 5.5rem;
+    height: 5.5rem;
+    padding: 1.5rem;
+    border-radius: 50%;
+    background: white;
+}
+
+#charity h2 + p {
+    margin: 0.375rem 0 1.25rem;
+}
+
+#charity .link {
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    min-height: 2.75rem;
+    border-radius: 0.6rem;
+}
+
+#charity .link-primary {
+    border: none;
+}
+
+#charity .link-secondary {
+    border-color: var(--lb-red);
+    padding: 0.625rem 1rem;
+    font-size: 1rem;
+}
+
+#charity .card {
+    border-radius: 1rem;
+}
+
+#charity .badge {
+    font-family: var(--font-body);
+    letter-spacing: normal;
+    color: var(--lb-dark-red);
+    background: var(--blush);
+}
+
+#role-list,
+.workspace form,
+#messages {
+    display: grid;
+    gap: 1.125rem;
+}
+
+/* Roles and applicants */
+.role-heading,
+.decision,
+#close-role form {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.role-heading {
+    justify-content: space-between;
+}
+
+.role-heading button {
+    flex: none;
+}
+
+.entry .badge {
+    margin: 0 0 0.375rem;
+}
+
+#charity .role-heading h3 {
+    font-size: clamp(1.75rem, 1.65rem + 0.5vw, 2rem);
+}
+
+.details,
+.applicant {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.role .details {
+    padding-block: 1.375rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.details dt {
+    color: var(--lb-dark-red);
+    font-weight: 700;
+}
+
+#charity h4 {
+    margin: 1.125rem 0 0.75rem;
+    color: var(--lb-black);
+}
+
+.applicant,
+.entry .details,
+#messages p {
+    border-radius: 0.75rem;
+    padding: 1rem;
+    background: var(--lb-surface);
+}
+
+.applicant {
+    grid-template-columns: 1fr 1.2fr 1fr auto;
+    gap: 0.75rem 1.5rem;
+}
+
+.applicant + .applicant {
+    margin-top: 1rem;
+}
+
+.applicant a,
+#messages strong {
+    display: block;
+}
+
+.decision {
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+}
+
+#close-role {
+    width: min(32rem, 92%);
+    margin: auto;
+}
+
+#close-role::backdrop {
+    background: #0006;
+}
+
+#close-role strong {
+    display: block;
+    margin-block: 1rem;
+}
+
+#close-role form {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-top: 1.25rem;
+}
+
+/* Charity forms and guidance */
+.workspace,
+.activity-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    align-items: start;
+    gap: 1.5rem;
+}
+
+#charity .fields textarea {
+    min-height: 6.25rem;
+}
+
+#charity .fields input[type="file"] {
+    border: none;
+    padding-inline: 0;
+}
+
+#charity-logo {
+    max-width: 10rem;
+    max-height: 6rem;
+}
+
+#charity p.guidance {
+    margin-top: 0.875rem;
+}
+
+#role-status:not(:empty) {
+    margin-bottom: 0.875rem;
+}
+
+#charity aside.guidance {
+    background: var(--lb-surface);
+    border-radius: 1rem;
+    padding: 1.375rem;
+    font-size: 1rem;
+}
+
+.guidance h3 {
+    margin-bottom: 0.625rem;
+}
+
+.guidance p + h3 {
+    margin-top: 1.25rem;
+}
+
+/* Volunteer hours and conversations */
+.activity-panels,
+.entry .details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.activity-panels h3 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-bottom: 1rem;
+}
+
+.activity-panels svg {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.625rem;
+    background: var(--blush);
+    border-radius: 0.75rem;
+    stroke: var(--lb-dark-red);
+    stroke-width: 1.6;
+    fill: none;
+}
+
+.entry {
+    border-top: 1px solid var(--line);
+}
+
+#charity .entry h4 {
+    margin-bottom: 0.25rem;
+    font: 700 1.125rem var(--font-body);
+}
+
+.entry .details {
+    margin-block: 1rem;
+}
+
+.entry .note:not(:empty),
+.entry button {
+    margin-bottom: 1rem;
+}
+
+#messages {
+    max-height: 18rem;
+    overflow-y: auto;
+    gap: 0.625rem;
+    font-weight: 400;
+    white-space: pre-wrap;
+}
+
+#messages .sent {
+    background: var(--blush);
+}
+
+#messages strong {
+    margin-bottom: 0.35rem;
+    font-size: 0.875rem;
+}
+
 /* Responsive layout */
 @media (max-width: 860px) {
     .section {
@@ -388,6 +661,23 @@
         right: -1rem;
         transform: translateY(-50%) scale(0.72);
     }
+
+    #charity .tabs,
+    .applicant,
+    .role .details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    .workspace,
+    .activity-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .workspace aside {
+        grid-row: 1;
+    }
 }
 
 @media (max-width: 640px) {
@@ -402,6 +692,40 @@
 
     .heart {
         display: none;
+    }
+
+    .organisation .heart {
+        display: grid;
+        top: 2.25rem;
+        right: -2rem;
+        transform: translateY(-50%) scale(0.42);
+    }
+
+    .organisation .welcome h1 {
+        padding-right: 4.75rem;
+    }
+
+    #charity .tabs {
+        gap: 0 0.5rem;
+    }
+
+    .role-heading,
+    #close-role form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #charity .link {
+        width: 100%;
+    }
+
+    .applicant {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .role .details,
+    .entry .details {
+        font-size: 0.9375rem;
     }
 
     .tabs {

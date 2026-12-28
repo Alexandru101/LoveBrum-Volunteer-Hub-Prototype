@@ -117,13 +117,20 @@
                     <textarea
                         id="signup-address"
                         name="address"
+                        aria-describedby="postcode-help"
                         placeholder="Street, neighbourhood and postcode"
                         rows="2"
                         minlength="10"
                         maxlength="250"
                         required
                     ></textarea>
+                    <small id="postcode-help">Only your postcode is sent to Postcodes.io for checking.</small>
                 </div>
+
+                <label class="checkbox-option" hidden>
+                    <input type="checkbox" name="consent" disabled>
+                    We give LoveBrum permission to display our logo and photos. (Optional)
+                </label>
 
                 <label class="checkbox-option">
                     <input type="checkbox" name="monitoring-acknowledged" required>
