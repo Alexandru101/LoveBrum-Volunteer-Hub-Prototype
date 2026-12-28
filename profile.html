@@ -132,7 +132,7 @@
                                     </select>
                                 </label>
 
-                                <div id="skills"></div>
+                                <div id="skills" class="skills"></div>
                             </div>
 
                             <div class="wide causes" role="group" aria-labelledby="causes-title">
@@ -284,6 +284,324 @@
 
                             <tbody></tbody>
                         </table>
+                    </div>
+                </section>
+            </div>
+
+            <div id="charity" hidden>
+                <div class="tabs">
+                    <button type="button" aria-controls="roles" aria-pressed="true">
+                        Roles &amp; applicants
+                    </button>
+                    <button type="button" aria-controls="post-role" aria-pressed="false">
+                        Post a new role
+                    </button>
+                    <button type="button" aria-controls="activity" aria-pressed="false">
+                        Hours &amp; messages
+                    </button>
+                    <button type="button" aria-controls="organisation" aria-pressed="false">
+                        Organisation profile
+                    </button>
+                </div>
+
+                <section id="roles">
+                    <h2>Roles &amp; applicants</h2>
+                    <p>Manage your live roles and see who has applied.</p>
+                    <p id="role-status" role="status"></p>
+                    <div id="role-list"></div>
+
+                    <template id="role-template">
+                        <article class="card role">
+                            <div class="role-heading">
+                                <h3></h3>
+                                <button type="button" class="link link-secondary">Close role</button>
+                            </div>
+
+                            <dl class="details">
+                                <div>
+                                    <dt>Focus area</dt>
+                                    <dd class="focus"></dd>
+                                </div>
+                                <div>
+                                    <dt>Location</dt>
+                                    <dd class="location"></dd>
+                                </div>
+                                <div>
+                                    <dt>Time commitment</dt>
+                                    <dd class="time"></dd>
+                                </div>
+                                <div>
+                                    <dt>Volunteers needed</dt>
+                                    <dd class="needed"></dd>
+                                </div>
+                            </dl>
+
+                            <h4>Applicants <span class="badge"></span></h4>
+                            <div class="applicants"></div>
+                            <p class="guidance">Contact details appear after someone applies. Your charity must check qualifications and DBS status.</p>
+                        </article>
+                    </template>
+
+                    <template id="applicant-template">
+                        <div class="applicant">
+                            <div>
+                                <strong></strong>
+                                <a></a>
+                            </div>
+                            <div>
+                                <small>Skills</small>
+                                <p class="experience"></p>
+                            </div>
+                            <div>
+                                <small>DBS status (self-reported)</small>
+                                <p class="dbs"></p>
+                            </div>
+                            <button type="button" class="link link-primary">Message</button>
+                            <div class="decision wide">
+                                <span role="status"></span>
+                                <button type="button" value="accepted" class="link link-secondary">Accept</button>
+                                <button type="button" value="declined" class="link link-secondary">Decline</button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <dialog id="close-role" class="card" aria-labelledby="close-title">
+                        <h2 id="close-title">Close this role?</h2>
+                        <strong></strong>
+                        <p>Volunteers will no longer be able to apply. Existing applications, messages and hours will be kept.</p>
+                        <form method="dialog">
+                            <button class="link link-secondary" value="cancel" autofocus>Keep role</button>
+                            <button class="link link-primary" value="close">Close role</button>
+                        </form>
+                    </dialog>
+                </section>
+
+                <section id="post-role" hidden>
+                    <h2>Post a new role</h2>
+                    <p>Tell Birmingham volunteers how they can help. Fields marked * are required.</p>
+
+                    <div class="workspace">
+                        <form id="new-role" method="post">
+                            <div class="card fields">
+                                <h3 class="wide">Role basics</h3>
+                                <label class="wide">
+                                    Role title *
+                                    <input name="title" placeholder="e.g. Youth mentor" required maxlength="120" pattern=".*\S.*">
+                                </label>
+                                <label>
+                                    LoveBrum focus area
+                                    <select name="cause"></select>
+                                </label>
+                                <label>
+                                    Birmingham area
+                                    <select name="area"></select>
+                                </label>
+                                <label class="wide">
+                                    Venue address
+                                    <input name="address" placeholder="Leave blank for remote roles">
+                                </label>
+                                <label class="check wide">
+                                    <input type="checkbox" name="remote">
+                                    This role is remote
+                                </label>
+                                <label class="check wide">
+                                    <input type="checkbox" name="generalOnly">
+                                    Show the general area only to protect sensitive locations
+                                </label>
+                            </div>
+
+                            <div class="card fields">
+                                <h3 class="wide">Timing and requirements</h3>
+                                <label>
+                                    When do you need help?
+                                    <select name="window"></select>
+                                </label>
+                                <label>
+                                    Time commitment
+                                    <select name="time"></select>
+                                </label>
+                                <label>
+                                    Volunteers needed *
+                                    <input type="number" name="needed" min="1" value="1" required>
+                                </label>
+                                <label>
+                                    Role type
+                                    <select name="roleType"></select>
+                                </label>
+                                <div class="wide">
+                                    <label>
+                                        Skills needed
+                                        <select name="skill">
+                                            <option value="">Select a skill to add…</option>
+                                        </select>
+                                    </label>
+                                    <div class="skills"></div>
+                                </div>
+                                <label class="wide">
+                                    Qualifications and checks
+                                    <input name="checks" placeholder="e.g. Enhanced DBS check">
+                                </label>
+                                <label class="check wide">
+                                    <input type="checkbox" name="under18">
+                                    Suitable for under-18s or work experience
+                                </label>
+                            </div>
+
+                            <div class="card fields">
+                                <h3 class="wide">About the opportunity</h3>
+                                <label class="wide">
+                                    Role description *
+                                    <textarea name="description" placeholder="What will the volunteer do?" required></textarea>
+                                </label>
+                                <label class="wide">
+                                    Key responsibilities *
+                                    <textarea name="duties" placeholder="Add one task per line" required></textarea>
+                                </label>
+                                <label class="wide">
+                                    What you’re looking for
+                                    <input name="lookingFor" placeholder="e.g. A patient listener">
+                                </label>
+                                <label class="wide">
+                                    What the volunteer will gain
+                                    <input name="inItForYou" placeholder="e.g. Training and mentoring">
+                                </label>
+                            </div>
+
+                            <div class="actions">
+                                <p role="status"></p>
+                                <button type="submit" class="link link-primary">Publish opportunity</button>
+                            </div>
+                        </form>
+
+                        <aside class="guidance">
+                            <h3>Before you publish</h3>
+                            <p>Your role stays open until you close it. There’s no closing date.</p>
+                            <h3>Volunteer checks</h3>
+                            <p>Volunteers report their own qualifications and DBS status. Your charity must check these before they start.</p>
+                        </aside>
+                    </div>
+                </section>
+
+                <section id="activity" hidden>
+                    <h2>Hours &amp; messages</h2>
+                    <p>Approve volunteer hours and reply to messages.</p>
+
+                    <div class="activity-panels">
+                        <section class="card">
+                            <h3>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="M12 6v6l4 2"/>
+                                </svg>
+                                Volunteer hours
+                            </h3>
+                            <div id="hour-list"></div>
+
+                            <template id="hour-template">
+                                <article class="entry">
+                                    <h4></h4>
+                                    <p class="role-name"></p>
+                                    <dl class="details">
+                                        <div>
+                                            <dt>Date</dt>
+                                            <dd class="date"></dd>
+                                        </div>
+                                        <div>
+                                            <dt>Time logged</dt>
+                                            <dd class="duration"></dd>
+                                        </div>
+                                    </dl>
+                                    <p class="note"></p>
+                                    <button type="button" class="link link-primary">Approve hours</button>
+                                    <span class="badge" hidden>✓ Approved</span>
+                                    <p role="status"></p>
+                                </article>
+                            </template>
+                        </section>
+
+                        <section class="card">
+                            <h3>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5A9 9 0 1 1 21 12Z"/>
+                                </svg>
+                                Platform messages
+                            </h3>
+                            <p id="inbox-empty">You have no messages from volunteers yet.</p>
+                            <form id="conversation" class="fields" method="post" hidden>
+                                <label class="wide">
+                                    Conversation
+                                    <select name="thread"></select>
+                                </label>
+                                <div id="messages" class="wide" role="log" aria-label="Messages"></div>
+                                <label class="wide">
+                                    Your reply
+                                    <textarea name="reply" required></textarea>
+                                </label>
+                                <div class="actions wide">
+                                    <p role="status"></p>
+                                    <button type="submit" class="link link-primary">Send reply</button>
+                                </div>
+                            </form>
+                            <p class="guidance">LoveBrum admins can see messaging activity.</p>
+                        </section>
+                    </div>
+                </section>
+
+                <section id="organisation" hidden>
+                    <h2>Organisation profile</h2>
+                    <p>Keep your public details up to date for volunteers. Fields marked * are required.</p>
+
+                    <div class="workspace">
+                        <form id="charity-profile" method="post">
+                            <div class="card fields">
+                                <h3 class="wide">Charity details</h3>
+                                <label>
+                                    Organisation name *
+                                    <input name="org" autocomplete="organization" maxlength="100" pattern=".*\S.*" required>
+                                </label>
+                                <label>
+                                    Lead contact name *
+                                    <input name="name" autocomplete="name" maxlength="100" pattern=".*\p{L}.*" required>
+                                </label>
+                                <label>
+                                    Public contact email *
+                                    <input type="email" name="contact" autocomplete="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" required>
+                                </label>
+                                <label>
+                                    Main area
+                                    <select name="area">
+                                        <option value="">Select an area</option>
+                                    </select>
+                                </label>
+                                <label class="wide">
+                                    Mission and activities
+                                    <textarea name="mission" rows="4"></textarea>
+                                </label>
+                            </div>
+
+                            <div class="card fields">
+                                <h3 class="wide">Logo and display permission</h3>
+                                <label class="wide">
+                                    Organisation logo <small>PNG or JPG, up to 200 KB</small>
+                                    <input type="file" name="logo" accept="image/png,image/jpeg">
+                                </label>
+                                <img id="charity-logo" alt="Organisation logo preview" hidden>
+                                <label class="check wide">
+                                    <input type="checkbox" name="consent">
+                                    We give LoveBrum permission to display our logo and photos.
+                                </label>
+                            </div>
+
+                            <div class="actions">
+                                <p role="status"></p>
+                                <button type="submit" class="link link-primary">Save charity profile</button>
+                            </div>
+                        </form>
+
+                        <aside class="guidance">
+                            <h3>Your public profile</h3>
+                            <p>Tell volunteers who you help and how they can get involved. Use an email address you’re happy to share publicly.</p>
+                        </aside>
                     </div>
                 </section>
             </div>

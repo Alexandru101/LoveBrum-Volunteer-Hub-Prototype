@@ -3,21 +3,12 @@ import {
     get_applications_for_volunteer, get_role_with_charity,
     get_hours_for_volunteer, sum_hours, log_hours
 } from "../../services/storage.js";
+import { setup_fields } from "./fields.js";
+import { setup_charity } from "./charity.js";
+import { setup_activity } from "./activity.js";
 
-const OPTIONS = {
-    area: ["Central Birmingham", "Digbeth", "Edgbaston", "Handsworth", "Ladywood", "Moseley",
-        "Nechells", "Selly Oak", "Sutton Coldfield", "Tyseley", "Solihull", "Bromsgrove", "Tamworth"],
-    roleType: ["Either", "Public-facing", "Admin / behind the scenes"],
-    skill: ["Accounting", "Marketing", "Social media", "Legal", "Photography", "Web development",
-        "Mentoring", "Mental health first aid", "Maintenance", "Decorating", "Kitchen and catering",
-        "Befriending and support", "Other"],
-    window: ["Weekday daytime", "Weekday evenings", "Weekends", "Flexible"],
-    time: ["1-2 hours a month", "3-5 hours a month", "1-3 hours a week", "4+ hours a week", "Flexible"],
-    dbs: ["No DBS", "Basic DBS", "Enhanced DBS"]
-};
-
-function setup_tabs() {
-    const tabs = document.querySelectorAll(".tabs button");
+function setup_tabs(container) {
+    const tabs = container.querySelectorAll(".tabs button");
     for (const tab of tabs) {
         tab.addEventListener("click", () => {
             for (const button of tabs) {
@@ -28,36 +19,6 @@ function setup_tabs() {
     }
 }
 
-function setup_skills(skills) {
-    const picker = document.getElementById("skill");
-    const list = document.getElementById("skills");
-
-    function render() {
-        list.replaceChildren();
-        for (const skill of skills) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.textContent = skill;
-            button.setAttribute("aria-label", "Remove " + skill);
-            button.addEventListener("click", () => {
-                skills.delete(skill);
-                picker.dispatchEvent(new Event("input", { bubbles: true }));
-                render();
-                picker.focus();
-            });
-            list.append(button);
-        }
-        for (const option of picker.options) option.disabled = skills.has(option.value);
-    }
-
-    picker.addEventListener("change", () => {
-        if (picker.value) skills.add(picker.value);
-        picker.value = "";
-        render();
-    });
-    render();
-}
-
 function setup_preferences(user) {
     const form = document.getElementById("preferences");
     const fields = form.elements;
@@ -65,10 +26,7 @@ function setup_preferences(user) {
     const profile = get_profile(user.id);
     const skills = new Set(profile.skills);
 
-    for (const [name, options] of Object.entries(OPTIONS)) {
-        for (const option of options) fields[name].add(new Option(option, option));
-    }
-
+    setup_fields(form, skills);
     fields.namedItem("name").value = user.name;
     fields.email.value = user.email;
     for (const key of ["age", "roleCategory", "address", "area", "roleType", "window", "time", "dbs", "employer"]) {
@@ -76,7 +34,6 @@ function setup_preferences(user) {
     }
     fields.remote.checked = profile.remote;
     for (const cause of fields.causes) cause.checked = profile.causes?.includes(cause.value);
-    setup_skills(skills);
 
     function check_address() {
         const valid = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i.test(fields.address.value);
@@ -187,13 +144,21 @@ export default function main() {
     const user = get_current_user();
     if (!user) return window.location.replace("/registration.html");
 
+    const volunteer = document.getElementById("volunteer");
+    const charity = document.getElementById("charity");
+    volunteer.hidden = user.type !== "volunteer";
+    charity.hidden = user.type !== "charity";
+
     document.getElementById("profile-name").textContent = user.name;
     if (user.type === "volunteer") {
-        setup_tabs();
+        setup_tabs(volunteer);
         setup_preferences(user);
         setup_hours(user.id);
+    } else if (user.type === "charity") {
+        setup_tabs(charity);
+        const open_conversation = setup_activity(user);
+        setup_charity(user, open_conversation);
     } else {
-        document.getElementById("volunteer").hidden = true;
         document.getElementById("intro").textContent = user.email + " · " + (get_profile(user.id)?.org || "LoveBrum Admin");
     }
 
