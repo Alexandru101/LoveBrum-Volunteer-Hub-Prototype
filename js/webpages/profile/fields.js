@@ -52,3 +52,15 @@ export function setup_fields(form, skills) {
     }
     if (skills) setup_skills(form, skills);
 }
+
+export function save(action, message) {
+    try {
+        const result = action();
+        message.textContent = result.ok ? "" : result.error;
+        return result.ok;
+    } catch (error) {
+        console.error(error);
+        message.textContent = "Could not save changes. Check your browser storage settings.";
+        return false;
+    }
+}

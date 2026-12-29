@@ -42,6 +42,21 @@ function write(key, value) {
   localStorage.setItem(PREFIX + key, JSON.stringify(value));
 }
 
+// localStorage cannot save related collections in a single transaction.
+function write_collections(collections) {
+  const saved = [];
+  try {
+    for (const [key, value] of Object.entries(collections)) {
+      const previous = read(key);
+      write(key, value);
+      saved.push([key, previous]);
+    }
+  } catch (error) {
+    for (const [key, previous] of saved.reverse()) write(key, previous);
+    throw_page_error(FILENAME, write_collections.name, error);
+  }
+}
+
 function generate_new_id(prefix) {
   return `${prefix}_${crypto.randomUUID()}`;
 }
@@ -89,8 +104,12 @@ export function create_account(user, profile = {}) {
 
   const key = PROFILE_KEY[user.type];
   const profiles = read(key);
-  const user_id = generate_new_id("users");
+  if (user.type === "business") {
+    const error = business_name_error(profile.org, profiles);
+    if (error) return { ok: false, error };
+  }
 
+  const user_id = generate_new_id("users");
   const account = {
     id: user_id,
     type: user.type,
@@ -101,15 +120,9 @@ export function create_account(user, profile = {}) {
   };
 
   // Assign userId last so form data cannot change the profile owner.
-  write(key, [...profiles, { ...profile, userId: user_id }]);
-
-  try {
-    write("users", [...users, account]);
-  } catch (error) {
-    // localStorage cannot save the profile and account in a single transaction.
-    write(key, profiles);
-    throw_page_error(FILENAME, create_account.name, error);
-  }
+  const record = { ...profile, userId: user_id };
+  if (user.type === "volunteer") record.employerId = find_employer_id(record.employer);
+  write_collections({ [key]: [...profiles, record], users: [...users, account] });
 
   return { ok: true, user_id };
 }
@@ -137,12 +150,16 @@ export function update_profile(user_id, changes) {
   const user = get_user(user_id);
   const key = user && PROFILE_KEY[user.type];
   if (!key) return { ok: false, error: "This account has no profile" };
+  if (user.type === "business") return update_business(user_id, changes);
 
   const profiles = read(key);
   const index = profiles.findIndex(profile => profile.userId === user_id);
   if (index === -1) return { ok: false, error: "Profile not found" };
 
   profiles[index] = { ...profiles[index], ...changes, userId: user_id };
+  if (user.type === "volunteer" && "employer" in changes) {
+    profiles[index].employerId = find_employer_id(changes.employer);
+  }
   write(key, profiles);
 
   return { ok: true };
@@ -160,14 +177,67 @@ export function get_profile(user_id) {
   return read(key).find(profile => profile.userId === user_id) ?? null;
 }
 
-/** Match the employer entered by volunteers to the business's organisation name. */
+export function get_businesses() {
+  return read("businesses");
+}
+
+function matching_businesses(name, businesses = get_businesses()) {
+  const org = name.trim().toLowerCase();
+  return businesses.filter(profile => profile.org?.trim().toLowerCase() === org);
+}
+
+function business_name_error(name, businesses, user_id) {
+  if (!name?.trim()) return "Enter a business name";
+  if (matching_businesses(name, businesses).some(profile => profile.userId !== user_id)) {
+    return "This business name is already registered";
+  }
+}
+
+function find_employer_id(name, businesses) {
+  if (!name?.trim()) return null;
+  const matches = matching_businesses(name, businesses);
+  return matches.length === 1 ? matches[0].userId : null;
+}
+
+// Older profiles and volunteers who signed up before their employer only have a name.
+function team_members(business_id, businesses, volunteers) {
+  return volunteers.filter(profile =>
+    (profile.employerId ?? find_employer_id(profile.employer, businesses)) === business_id
+  );
+}
+
 export function get_business_volunteers(business_id) {
   if (get_user(business_id)?.type !== "business") return [];
+  return team_members(business_id, get_businesses(), read("volunteers"));
+}
 
-  const org = get_profile(business_id)?.org?.trim().toLowerCase();
-  if (!org) return [];
+export function update_business(user_id, { name, ...changes }) {
+  const users = read("users");
+  const user = users.find(account => account.id === user_id && account.type === "business");
+  const businesses = get_businesses();
+  const profile = businesses.find(business => business.userId === user_id);
+  if (!user || !profile) return { ok: false, error: "Business profile not found" };
 
-  return read("volunteers").filter(profile => profile.employer?.trim().toLowerCase() === org);
+  const org = (changes.org ?? profile.org).trim();
+  const error = business_name_error(org, businesses, user_id);
+  if (error) return { ok: false, error };
+  user.name = (name ?? user.name).trim();
+  if (!user.name) return { ok: false, error: "Enter a contact name" };
+
+  const collections = { businesses, users };
+  if (org !== profile.org) {
+    const volunteers = read("volunteers");
+    const team = team_members(user_id, businesses, volunteers);
+    for (const volunteer of team) {
+      volunteer.employerId = user_id;
+      volunteer.employer = org;
+    }
+    if (team.length) collections.volunteers = volunteers;
+  }
+
+  Object.assign(profile, changes, { org, userId: user_id });
+  write_collections(collections);
+  return { ok: true };
 }
 
 export function get_session() {

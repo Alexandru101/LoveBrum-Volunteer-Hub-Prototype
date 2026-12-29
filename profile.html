@@ -191,7 +191,7 @@
                             <label>
                                 Employer <small>Optional</small>
                                 <input name="employer" autocomplete="organization">
-                                <small>For corporate volunteering tracking.</small>
+                                <small>Your employer can see your name, skills and all your recorded hours. LoveBrum admins can share your hours with them.</small>
                             </label>
                         </div>
                     </section>
@@ -301,6 +301,9 @@
                     </button>
                     <button type="button" aria-controls="organisation" aria-pressed="false">
                         Organisation profile
+                    </button>
+                    <button type="button" aria-controls="marketplace" aria-pressed="false">
+                        Surplus goods
                     </button>
                 </div>
 
@@ -604,7 +607,164 @@
                         </aside>
                     </div>
                 </section>
+
+                <section id="marketplace" hidden>
+                    <h2>Surplus goods</h2>
+                    <p>Claim items your charity can use, then contact the business to arrange collection.</p>
+                    <p role="status"></p>
+                    <div id="charity-goods" class="card"></div>
+                </section>
             </div>
+
+            <div id="business" hidden>
+                <div class="tabs">
+                    <button type="button" aria-controls="team" aria-pressed="true">
+                        Team hours
+                    </button>
+                    <button type="button" aria-controls="donations" aria-pressed="false">
+                        Surplus goods
+                    </button>
+                    <button type="button" aria-controls="business-profile" aria-pressed="false">
+                        Business profile
+                    </button>
+                </div>
+
+                <section id="team" aria-label="Team hours">
+                    <div id="company-picker" class="fields" hidden>
+                        <label>
+                            Business
+                            <select id="company"></select>
+                        </label>
+                    </div>
+
+                    <div class="stats">
+                        <div class="card">
+                            Team sign&#8209;ups
+                            <p><strong id="team-count"></strong></p>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="9" cy="8" r="3.5"/>
+                                <path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 5a3.5 3.5 0 0 1 0 6.5M18 14a5 5 0 0 1 4 5v1"/>
+                            </svg>
+                        </div>
+                        <div class="card">
+                            Approved hours
+                            <p><strong id="team-approved"></strong></p>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 6v6l4 2"/>
+                            </svg>
+                        </div>
+                        <div class="card">
+                            Workforce size
+                            <p><strong id="workforce"></strong></p>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="4" y="3" width="12" height="18" rx="1.5"/>
+                                <path d="M16 9h3a1 1 0 0 1 1 1v11h-4M8 7h.5m3 0h.5M8 11h.5m3 0h.5M8 15h.5m3 0h.5M10 21v-2"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="team-heading">
+                        <h2 id="employee-hours">Employee hours</h2>
+                        <button type="button" class="link link-secondary" id="download-report">Download report</button>
+                    </div>
+                    <div class="card record">
+                        <table aria-labelledby="employee-hours">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Employee</th>
+                                    <th scope="col">Approved</th>
+                                    <th scope="col">Pending approval</th>
+                                    <th scope="col">Skills</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                        <p id="empty-team" hidden>No volunteers have joined this team yet.</p>
+                    </div>
+                    <p id="team-help"></p>
+                </section>
+
+                <section id="donations" hidden>
+                    <h2>Offer surplus goods</h2>
+                    <p>Give local charities furniture, equipment or supplies your team no longer needs.</p>
+
+                    <div class="activity-panels">
+                        <form id="offer" class="card fields" method="post">
+                            <label class="wide">
+                                Item description
+                                <input name="item" placeholder="e.g. 4 laptops or 10 stackable chairs" maxlength="200" pattern=".*\S.*" required>
+                            </label>
+                            <label class="wide">
+                                Collection area
+                                <select name="area" required></select>
+                            </label>
+                            <div class="actions wide">
+                                <button type="submit" class="link link-primary">List item</button>
+                                <p role="status"></p>
+                            </div>
+                        </form>
+
+                        <section class="card">
+                            <h3>Your listings</h3>
+                            <div id="business-goods"></div>
+                        </section>
+                    </div>
+                </section>
+
+                <section id="business-profile" hidden>
+                    <h2>Business profile</h2>
+                    <p>Tell us about your team and how you’d like to help. Fields marked * are required.</p>
+
+                    <form id="business-details" method="post">
+                        <div class="card activity-panels">
+                            <div class="fields">
+                                <label class="wide">
+                                    Business name *
+                                    <input name="org" autocomplete="organization" maxlength="100" pattern=".*\S.*" required>
+                                </label>
+                                <label>
+                                    Number of employees *
+                                    <input type="number" name="employees" min="0" step="1" required>
+                                </label>
+                                <label>
+                                    Contact name *
+                                    <input name="name" autocomplete="name" maxlength="100" pattern=".*\p{L}.*" required>
+                                </label>
+                                <label class="wide">
+                                    Contact email *
+                                    <input type="email" name="contact" autocomplete="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" required>
+                                </label>
+                            </div>
+
+                            <div class="fields">
+                                <label class="wide">
+                                    About your business
+                                    <textarea name="about" rows="3" placeholder="What does your team do?"></textarea>
+                                </label>
+                                <label class="wide">
+                                    Volunteering &amp; Brum Biz interests
+                                    <textarea name="interests" rows="3" placeholder="e.g. Skills mentoring or team volunteering days"></textarea>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <p role="status"></p>
+                            <button type="submit" class="link link-primary">Save business profile</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <template id="goods-template">
+                <article class="listing">
+                    <strong></strong>
+                    <p></p>
+                    <span class="badge" hidden></span>
+                    <button type="button" class="link link-secondary" hidden>Claim item</button>
+                    <a hidden></a>
+                </article>
+            </template>
         </main>
 
         <footer id="footer"></footer>
