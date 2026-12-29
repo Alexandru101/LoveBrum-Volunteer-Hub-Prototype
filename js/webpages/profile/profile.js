@@ -6,6 +6,8 @@ import {
 import { setup_fields } from "./fields.js";
 import { setup_charity } from "./charity.js";
 import { setup_activity } from "./activity.js";
+import { setup_business, setup_reports } from "./business.js";
+import { setup_goods } from "./goods.js";
 
 function setup_tabs(container) {
     const tabs = container.querySelectorAll(".tabs button");
@@ -101,7 +103,7 @@ function setup_hours(user_id) {
         document.getElementById("approved").textContent = approved;
         document.getElementById("pending").textContent = sum_hours(entries, "pending");
 
-        const table = document.querySelector(".record tbody");
+        const table = document.querySelector("#hours tbody");
         table.replaceChildren();
         if (!entries.length) {
             const cell = table.insertRow().insertCell();
@@ -146,8 +148,10 @@ export default function main() {
 
     const volunteer = document.getElementById("volunteer");
     const charity = document.getElementById("charity");
+    const business = document.getElementById("business");
     volunteer.hidden = user.type !== "volunteer";
     charity.hidden = user.type !== "charity";
+    business.hidden = user.type !== "business" && user.type !== "admin";
 
     document.getElementById("profile-name").textContent = user.name;
     if (user.type === "volunteer") {
@@ -158,8 +162,14 @@ export default function main() {
         setup_tabs(charity);
         const open_conversation = setup_activity(user);
         setup_charity(user, open_conversation);
-    } else {
-        document.getElementById("intro").textContent = user.email + " · " + (get_profile(user.id)?.org || "LoveBrum Admin");
+        setup_goods(user);
+    } else if (user.type === "business") {
+        setup_tabs(business);
+        setup_business(user);
+        setup_goods(user);
+    } else if (user.type === "admin") {
+        business.querySelector(".tabs").hidden = true;
+        setup_reports();
     }
 
     document.getElementById("profile").hidden = false;

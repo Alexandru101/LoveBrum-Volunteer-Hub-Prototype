@@ -373,7 +373,7 @@
     padding-block: 1.5rem;
 }
 
-#charity [role="status"],
+.organisation [role="status"],
 #charity a {
     color: var(--lb-dark-red);
     font-weight: 700;
@@ -406,11 +406,11 @@
     background: white;
 }
 
-#charity h2 + p {
+.organisation h2 + p {
     margin: 0.375rem 0 1.25rem;
 }
 
-#charity .link {
+.organisation .link {
     align-items: center;
     justify-content: center;
     align-self: center;
@@ -418,21 +418,21 @@
     border-radius: 0.6rem;
 }
 
-#charity .link-primary {
+.organisation .link-primary {
     border: none;
 }
 
-#charity .link-secondary {
+.organisation .link-secondary {
     border-color: var(--lb-red);
     padding: 0.625rem 1rem;
     font-size: 1rem;
 }
 
-#charity .card {
+.organisation .card {
     border-radius: 1rem;
 }
 
-#charity .badge {
+.organisation .badge {
     font-family: var(--font-body);
     letter-spacing: normal;
     color: var(--lb-dark-red);
@@ -441,6 +441,7 @@
 
 #role-list,
 .workspace form,
+#business-details,
 #messages {
     display: grid;
     gap: 1.125rem;
@@ -448,6 +449,7 @@
 
 /* Roles and applicants */
 .role-heading,
+.team-heading,
 .decision,
 #close-role form {
     display: flex;
@@ -455,7 +457,8 @@
     gap: 0.75rem;
 }
 
-.role-heading {
+.role-heading,
+.team-heading {
     justify-content: space-between;
 }
 
@@ -549,7 +552,7 @@
     gap: 1.5rem;
 }
 
-#charity .fields textarea {
+#profile.organisation .fields textarea {
     min-height: 6.25rem;
 }
 
@@ -600,7 +603,8 @@
     margin-bottom: 1rem;
 }
 
-.activity-panels svg {
+.activity-panels svg,
+#team .stats svg {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0.625rem;
@@ -646,6 +650,106 @@
     font-size: 0.875rem;
 }
 
+/* Business and admin team reports */
+#company-picker {
+    margin-block: 1.5rem;
+}
+
+#team .stats,
+#team th {
+    color: var(--lb-dark-red);
+}
+
+#team .stats .card {
+    position: relative;
+    padding-right: 5rem;
+}
+
+#team .stats svg {
+    position: absolute;
+    right: 1.375rem;
+    top: 50%;
+    transform: translateY(-50%);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.team-heading {
+    flex-wrap: wrap;
+}
+
+#team table {
+    min-width: 0;
+    table-layout: fixed;
+}
+
+#team td {
+    width: auto;
+    white-space: normal;
+    font-weight: 400;
+}
+
+#team td:first-child,
+#team td:nth-child(2) {
+    font-weight: 700;
+}
+
+#team th:nth-child(4) {
+    width: 42%;
+}
+
+#empty-team {
+    padding-block: 1rem;
+}
+
+#team-help {
+    margin-top: 0.875rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+/* Surplus goods */
+#offer .actions {
+    justify-content: flex-start;
+}
+
+#marketplace [role="status"]:not(:empty) {
+    margin-bottom: 1rem;
+}
+
+.listing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+#business-goods .listing,
+.listing + .listing {
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+}
+
+.listing + .listing {
+    margin-top: 1rem;
+}
+
+.listing strong,
+.listing a {
+    grid-column: 1 / -1;
+}
+
+.listing p {
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.listing .badge {
+    white-space: normal;
+    max-width: 15rem;
+    text-align: center;
+}
+
 /* Responsive layout */
 @media (max-width: 860px) {
     .section {
@@ -677,6 +781,22 @@
 
     .workspace aside {
         grid-row: 1;
+    }
+
+    #team .stats svg {
+        display: none;
+    }
+
+    #team .stats .card {
+        padding-right: 1rem;
+    }
+
+    #team th {
+        white-space: normal;
+    }
+
+    #charity .tabs [aria-controls="marketplace"] {
+        grid-column: 1 / -1;
     }
 }
 
@@ -716,6 +836,11 @@
     }
 
     #charity .link {
+        width: 100%;
+    }
+
+    #business .actions .link {
+        justify-content: center;
         width: 100%;
     }
 
@@ -800,11 +925,74 @@
         padding: 0.15rem 0;
     }
 
-    .record td:nth-child(3)::after {
+    #hours .record td:nth-child(3)::after {
         content: " hrs";
     }
 
     .record td:first-child {
         color: var(--muted);
+    }
+
+    #team .stats .card {
+        padding-inline: 0.625rem;
+        display: grid;
+        align-content: space-between;
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+    #team .record tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.625rem;
+    }
+
+    #team td:first-child {
+        color: var(--lb-black);
+        font-size: 1.125rem;
+        padding-bottom: 0.625rem;
+        border-bottom: 1px solid var(--line);
+    }
+
+    #team td:first-child,
+    #team td:nth-child(4) {
+        grid-column: 1 / -1;
+    }
+
+    #team td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--lb-dark-red);
+        font-size: 0.875rem;
+        font-weight: 700;
+    }
+
+    #charity-goods .listing {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #charity-goods .badge {
+        justify-self: start;
+        margin-left: 0;
+    }
+
+    #business-goods .badge {
+        max-width: 9rem;
+    }
+}
+
+@media (max-width: 370px) {
+    #team .stats {
+        grid-template-columns: 1fr;
+    }
+
+    #team .stats .card {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        padding: 0.5rem 1rem;
+    }
+
+    #team .stats p {
+        margin: 0;
     }
 }

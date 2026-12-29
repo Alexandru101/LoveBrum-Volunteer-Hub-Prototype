@@ -2,19 +2,7 @@ import {
     get_profile, get_user, update_account, update_profile, get_roles_by_charity,
     get_applications_for_role, set_application_status, add_role, close_role
 } from "../../services/storage.js";
-import { setup_fields } from "./fields.js";
-
-function save(action, message) {
-    try {
-        const result = action();
-        message.textContent = result.ok ? "" : result.error;
-        return result.ok;
-    } catch (error) {
-        console.error(error);
-        message.textContent = "Could not save changes. Check your browser storage settings.";
-        return false;
-    }
-}
+import { setup_fields, save } from "./fields.js";
 
 function render_applicant(application, open_conversation) {
     const volunteer = get_user(application.volunteerId);
