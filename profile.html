@@ -36,7 +36,7 @@
                     </button>
 
                     <button type="button" aria-controls="hours" aria-pressed="false">
-                        My hours &amp; applications <span id="total"></span>
+                        My hours &amp; applications
                     </button>
                 </div>
 
@@ -207,16 +207,19 @@
                         <div class="card">
                             Approved hours
                             <p><strong id="approved"></strong> hrs</p>
+                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#hours"/></svg>
                         </div>
 
                         <div class="card">
                             Pending approval
                             <p><strong id="pending"></strong> hrs</p>
+                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#pending"/></svg>
                         </div>
 
                         <div class="card">
                             Active applications
                             <p><strong id="active"></strong></p>
+                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#people"/></svg>
                         </div>
                     </div>
 
@@ -492,10 +495,7 @@
                     <div class="activity-panels">
                         <section class="card">
                             <h3>
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="9"/>
-                                    <path d="M12 6v6l4 2"/>
-                                </svg>
+                                <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#hours"/></svg>
                                 Volunteer hours
                             </h3>
                             <div id="hour-list"></div>
@@ -524,9 +524,7 @@
 
                         <section class="card">
                             <h3>
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5A9 9 0 1 1 21 12Z"/>
-                                </svg>
+                                <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#message"/></svg>
                                 Platform messages
                             </h3>
                             <p id="inbox-empty">You have no messages from volunteers yet.</p>
@@ -630,41 +628,25 @@
                 </div>
 
                 <section id="team" aria-label="Team hours">
-                    <div id="company-picker" class="fields" hidden>
-                        <label>
-                            Business
-                            <select id="company"></select>
-                        </label>
-                    </div>
-
                     <div class="stats">
                         <div class="card">
                             Team sign&#8209;ups
                             <p><strong id="team-count"></strong></p>
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <circle cx="9" cy="8" r="3.5"/>
-                                <path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 5a3.5 3.5 0 0 1 0 6.5M18 14a5 5 0 0 1 4 5v1"/>
-                            </svg>
+                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#people"/></svg>
                         </div>
                         <div class="card">
                             Approved hours
                             <p><strong id="team-approved"></strong></p>
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <circle cx="12" cy="12" r="9"/>
-                                <path d="M12 6v6l4 2"/>
-                            </svg>
+                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#hours"/></svg>
                         </div>
                         <div class="card">
                             Workforce size
                             <p><strong id="workforce"></strong></p>
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <rect x="4" y="3" width="12" height="18" rx="1.5"/>
-                                <path d="M16 9h3a1 1 0 0 1 1 1v11h-4M8 7h.5m3 0h.5M8 11h.5m3 0h.5M8 15h.5m3 0h.5M10 21v-2"/>
-                            </svg>
+                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#workforce"/></svg>
                         </div>
                     </div>
 
-                    <div class="team-heading">
+                    <div class="record-heading">
                         <h2 id="employee-hours">Employee hours</h2>
                         <button type="button" class="link link-secondary" id="download-report">Download report</button>
                     </div>
@@ -753,6 +735,111 @@
                             <button type="submit" class="link link-primary">Save business profile</button>
                         </div>
                     </form>
+                </section>
+            </div>
+
+            <div id="admin" hidden>
+                <div class="tabs">
+                    <button type="button" aria-controls="overview" aria-pressed="true">
+                        Overview
+                    </button>
+                    <button type="button" aria-controls="message-log" aria-pressed="false">
+                        Messages
+                    </button>
+                    <button type="button" aria-controls="reports" aria-pressed="false">
+                        Team reports
+                    </button>
+                </div>
+
+                <section id="overview" aria-label="Citywide activity">
+                    <div class="stats">
+                        <div class="card">
+                            Registered volunteers
+                            <p><strong data-stat="volunteers"></strong></p>
+                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#people"/></svg>
+                        </div>
+                        <div class="card">
+                            Grassroots causes
+                            <p><strong data-stat="charities"></strong></p>
+                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#charity"/></svg>
+                        </div>
+                        <div class="card">
+                            Active matches
+                            <p><strong data-stat="matches"></strong></p>
+                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#match"/></svg>
+                        </div>
+                        <div class="card">
+                            Approved hours
+                            <p><strong data-stat="approved_hours"></strong></p>
+                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#hours"/></svg>
+                        </div>
+                        <div class="card">
+                            Page views
+                            <p><strong data-stat="site_views"></strong></p>
+                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#traffic"/></svg>
+                        </div>
+                        <div class="card">
+                            Messages
+                            <p><strong data-stat="messages"></strong></p>
+                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#message"/></svg>
+                        </div>
+                    </div>
+                    <p>Active matches are accepted applications. Page views are counted on this device.</p>
+
+                    <div class="record-heading fields">
+                        <h2 id="connections">Connections &amp; applications</h2>
+                        <select id="application-status" aria-label="Filter applications by status">
+                            <option value="">All statuses</option>
+                            <option value="accepted">Accepted</option>
+                            <option value="pending">Pending</option>
+                            <option value="declined">Declined</option>
+                        </select>
+                    </div>
+                    <div class="card record">
+                        <table aria-labelledby="connections">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Volunteer</th>
+                                    <th scope="col">Role</th>
+                                    <th scope="col">Charity</th>
+                                    <th scope="col">Date applied</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                        <p role="status" hidden></p>
+                    </div>
+                </section>
+
+                <section id="message-log" hidden>
+                    <div class="record-heading fields">
+                        <h2 id="monitoring">Message monitoring</h2>
+                        <input type="search" id="message-search" placeholder="Search messages" aria-label="Search messages">
+                    </div>
+                    <div class="card record">
+                        <table aria-labelledby="monitoring">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Time</th>
+                                    <th scope="col">From</th>
+                                    <th scope="col">Role</th>
+                                    <th scope="col">Message</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                        <p role="status" hidden></p>
+                    </div>
+                </section>
+
+                <section id="reports" aria-label="Team reports" hidden>
+                    <div id="company-picker" class="fields">
+                        <label>
+                            Business
+                            <select id="company"></select>
+                        </label>
+                    </div>
                 </section>
             </div>
 
