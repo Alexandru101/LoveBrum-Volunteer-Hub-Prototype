@@ -569,19 +569,25 @@ export function get_manual_requests() {
 
 /** Count simulated site views on this device. */
 export function increment_site_views() {
-  write("site_views", read("site_views", 0) + 1);
+  try {
+    write("site_views", read("site_views", 0) + 1);
+  } catch (error) {
+    console.warn("Could not count this page view.", error);
+  }
 }
 
 export function get_admin_stats() {
   const users = read("users");
   const hours = read("hours");
+  const applications = get_all_applications();
 
   return {
     volunteers: users.filter(user => user.type === "volunteer").length,
     charities: users.filter(user => user.type === "charity").length,
     businesses: users.filter(user => user.type === "business").length,
     open_roles: read("roles").filter(role => role.status === "open").length,
-    applications: get_all_applications().length,
+    applications: applications.length,
+    matches: applications.filter(application => application.status === "accepted").length,
     manual_requests: get_manual_requests().length,
     site_views: read("site_views", 0),
     messages: read("messages").length,

@@ -6,7 +6,8 @@ import {
 import { setup_fields } from "./fields.js";
 import { setup_charity } from "./charity.js";
 import { setup_activity } from "./activity.js";
-import { setup_business, setup_reports } from "./business.js";
+import { setup_business } from "./business.js";
+import { setup_admin } from "./admin.js";
 import { setup_goods } from "./goods.js";
 
 function setup_tabs(container) {
@@ -98,9 +99,7 @@ function setup_hours(user_id) {
 
     function render_hours() {
         const entries = get_hours_for_volunteer(user_id);
-        const approved = sum_hours(entries);
-        document.getElementById("total").textContent = approved + " hrs";
-        document.getElementById("approved").textContent = approved;
+        document.getElementById("approved").textContent = sum_hours(entries);
         document.getElementById("pending").textContent = sum_hours(entries, "pending");
 
         const table = document.querySelector("#hours tbody");
@@ -149,9 +148,11 @@ export default function main() {
     const volunteer = document.getElementById("volunteer");
     const charity = document.getElementById("charity");
     const business = document.getElementById("business");
+    const admin = document.getElementById("admin");
     volunteer.hidden = user.type !== "volunteer";
     charity.hidden = user.type !== "charity";
-    business.hidden = user.type !== "business" && user.type !== "admin";
+    business.hidden = user.type !== "business";
+    admin.hidden = user.type !== "admin";
 
     document.getElementById("profile-name").textContent = user.name;
     if (user.type === "volunteer") {
@@ -168,8 +169,8 @@ export default function main() {
         setup_business(user);
         setup_goods(user);
     } else if (user.type === "admin") {
-        business.querySelector(".tabs").hidden = true;
-        setup_reports();
+        setup_tabs(admin);
+        setup_admin();
     }
 
     document.getElementById("profile").hidden = false;

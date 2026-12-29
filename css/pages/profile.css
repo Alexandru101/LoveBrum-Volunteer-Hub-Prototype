@@ -103,7 +103,6 @@
     color: var(--lb-dark-red);
 }
 
-#total,
 .badge,
 .skills button {
     display: inline-block;
@@ -114,12 +113,6 @@
     color: var(--lb-black);
 }
 
-#total {
-    margin-left: 0.25rem;
-    background: var(--neutral);
-}
-
-#profile [aria-pressed="true"] #total,
 #profile .skills button {
     background: var(--blush);
     color: var(--lb-dark-red);
@@ -273,18 +266,28 @@
     color: var(--lb-red);
 }
 
-/* Hours summary */
+/* Profile summaries */
 .stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
     margin-bottom: 1.75rem;
-    color: var(--lb-red);
+    color: var(--lb-dark-red);
     font-weight: 600;
 }
 
 .stats .card {
-    padding: 1rem 1.375rem;
+    position: relative;
+    padding: 1rem 5rem 1rem 1.375rem;
+}
+
+.stats svg {
+    position: absolute;
+    right: 1.375rem;
+    top: 50%;
+    transform: translateY(-50%);
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .record .badge {
@@ -449,7 +452,7 @@
 
 /* Roles and applicants */
 .role-heading,
-.team-heading,
+.record-heading,
 .decision,
 #close-role form {
     display: flex;
@@ -458,7 +461,7 @@
 }
 
 .role-heading,
-.team-heading {
+.record-heading {
     justify-content: space-between;
 }
 
@@ -604,7 +607,7 @@
 }
 
 .activity-panels svg,
-#team .stats svg {
+.stats svg {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0.625rem;
@@ -650,47 +653,31 @@
     font-size: 0.875rem;
 }
 
-/* Business and admin team reports */
-#company-picker {
-    margin-block: 1.5rem;
-}
-
-#team .stats,
-#team th {
+/* Business and admin records */
+.organisation .record th {
     color: var(--lb-dark-red);
+    white-space: normal;
 }
 
-#team .stats .card {
-    position: relative;
-    padding-right: 5rem;
-}
-
-#team .stats svg {
-    position: absolute;
-    right: 1.375rem;
-    top: 50%;
-    transform: translateY(-50%);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.team-heading {
+.record-heading {
     flex-wrap: wrap;
 }
 
-#team table {
+.organisation .record table {
     min-width: 0;
     table-layout: fixed;
 }
 
-#team td {
+.organisation .record td {
     width: auto;
     white-space: normal;
     font-weight: 400;
 }
 
 #team td:first-child,
-#team td:nth-child(2) {
+#team td:nth-child(2),
+#overview td:first-child,
+#message-log td:nth-child(2) {
     font-weight: 700;
 }
 
@@ -698,14 +685,49 @@
     width: 42%;
 }
 
-#empty-team {
+.record > p {
     padding-block: 1rem;
 }
 
-#team-help {
+#team-help,
+#overview .stats + p {
     margin-top: 0.875rem;
     color: var(--muted);
     font-size: 0.875rem;
+}
+
+/* Citywide activity */
+#company-picker {
+    margin-bottom: 1.5rem;
+}
+
+#overview .stats {
+    margin-bottom: 0;
+}
+
+#overview .record-heading {
+    margin-top: 1.75rem;
+}
+
+#admin .record-heading :is(input, select) {
+    width: 11rem;
+    margin: 0;
+}
+
+#overview th:nth-child(2) {
+    width: 31%;
+}
+
+#message-log th:last-child {
+    width: 42%;
+}
+
+#message-log td {
+    vertical-align: top;
+}
+
+#message-log td:last-child {
+    white-space: pre-wrap;
 }
 
 /* Surplus goods */
@@ -783,16 +805,20 @@
         grid-row: 1;
     }
 
-    #team .stats svg {
+    .organisation .stats svg {
         display: none;
     }
 
-    #team .stats .card {
+    .organisation .stats .card {
         padding-right: 1rem;
     }
 
-    #team th {
-        white-space: normal;
+    #hours .stats .card {
+        padding-inline: 0.875rem 4rem;
+    }
+
+    #hours .stats svg {
+        right: 0.875rem;
     }
 
     #charity .tabs [aria-controls="marketplace"] {
@@ -882,12 +908,30 @@
     }
 
     .stats .card {
-        padding: 0.75rem 0.5rem;
+        display: grid;
+        align-content: space-between;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        padding: 0.75rem 0.625rem;
         border-radius: 0.875rem;
     }
 
     .stats strong {
         font-size: 1.5rem;
+    }
+
+    #hours .stats {
+        grid-template-columns: 1fr;
+    }
+
+    #hours .stats .card {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        padding: 1rem 4.5rem 1rem 1rem;
+    }
+
+    #hours .stats p {
+        margin: 0;
     }
 
     .record {
@@ -933,33 +977,53 @@
         color: var(--muted);
     }
 
-    #team .stats .card {
-        padding-inline: 0.625rem;
-        display: grid;
-        align-content: space-between;
-        overflow-wrap: anywhere;
-        min-width: 0;
+    #overview .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.625rem;
     }
 
-    #team .record tr {
+    #admin .record-heading :is(input, select) {
+        width: 100%;
+    }
+
+    .organisation .record tr {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.625rem;
     }
 
-    #team td:first-child {
+    #team td:first-child,
+    #overview td:first-child,
+    #message-log td:nth-child(2) {
         color: var(--lb-black);
         font-size: 1.125rem;
+    }
+
+    #team td:first-child {
         padding-bottom: 0.625rem;
         border-bottom: 1px solid var(--line);
     }
 
     #team td:first-child,
-    #team td:nth-child(4) {
+    #team td:nth-child(4),
+    #overview td:nth-child(2),
+    #message-log td:nth-child(n+3) {
         grid-column: 1 / -1;
     }
 
-    #team td[data-label]::before {
+    #overview td:last-child,
+    #message-log td:first-child {
+        grid-area: 1 / 2;
+        text-align: right;
+        font-size: 0.875rem;
+    }
+
+    #message-log td:nth-child(3) {
+        font-weight: 700;
+        color: var(--lb-dark-red);
+    }
+
+    .record td[data-label]::before {
         content: attr(data-label);
         display: block;
         color: var(--lb-dark-red);
