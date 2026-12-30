@@ -1,5 +1,7 @@
+import throw_page_error, { report_page_error } from "../../core/error_handler.js";
 import { create_account, get_user, login } from "../../services/storage.js";
 
+const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
 const UK_POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i;
 
 const DEMO_USERS = {
@@ -13,7 +15,7 @@ function try_storage(action, failure_message = "Could not sign in. Check your br
     try {
         return action();
     } catch (error) {
-        console.error(error);
+        report_page_error(FILENAME, try_storage.name, failure_message, error);
         return { ok: false, error: failure_message };
     }
 }
@@ -52,10 +54,15 @@ async function check_postcode(postcode, signal) {
     });
 
     if (response.status === 404) return false;
-    if (!response.ok) throw new Error("Postcode lookup failed");
+    if (!response.ok) {
+        throw_page_error(FILENAME, check_postcode.name, `Postcode lookup failed (HTTP ${response.status})`);
+    }
 
-    const { result } = await response.json();
-    return result.postcode.replace(/\s/g, "") === code;
+    const data = await response.json().catch(() => null);
+    if (typeof data?.result?.postcode !== "string") {
+        throw_page_error(FILENAME, check_postcode.name, "Invalid postcode response");
+    }
+    return data.result.postcode.replace(/\s/g, "") === code;
 }
 
 function setup_signup_form() {
@@ -100,8 +107,10 @@ function setup_signup_form() {
                 const valid = await check_postcode(postcode, lookup.signal);
                 if (lookup.signal.aborted) return;
                 if (!valid) return show_message(message, "Postcode not found. Check it and try again.");
-            } catch {
-                if (!lookup.signal.aborted) show_message(message, "We couldn't check your postcode. Please try again.");
+            } catch (error) {
+                if (lookup.signal.aborted) return;
+                report_page_error(FILENAME, check_postcode.name, "Postcode lookup failed", error);
+                show_message(message, "We couldn't check your postcode. Please try again.");
                 return;
             } finally {
                 lookup = null;
@@ -188,4 +197,13 @@ export default function main() {
     setup_signup_form();
     setup_login_form();
     setup_demo_accounts();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("next") === "opportunities") {
+        document.addEventListener("signed-in", () => {
+            const page = new URL("/opportunities.html", window.location.origin);
+            if (params.has("role")) page.searchParams.set("role", params.get("role"));
+            window.location.replace(page);
+        });
+    }
 };

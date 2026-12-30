@@ -15,7 +15,7 @@
  * @author Alexandru Nicolae
  */
 
-import throw_page_error from "../core/error_handler.js";
+import throw_page_error, { report_page_error } from "../core/error_handler.js";
 
 const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
 
@@ -34,12 +34,28 @@ const PROFILE_KEY = {
 };
 
 function read(key, fallback = []) {
-  const raw = localStorage.getItem(PREFIX + key);
-  return raw === null ? fallback : JSON.parse(raw);
+  try {
+    const raw = localStorage.getItem(PREFIX + key);
+    if (raw === null) return fallback;
+
+    const value = JSON.parse(raw);
+    if (COLLECTIONS.includes(key) && !Array.isArray(value)) {
+      throw_page_error(FILENAME, read.name, `Expected a list in ${PREFIX + key}`);
+    }
+    return value;
+  } catch (error) {
+    // JSON parser errors can include fragments of private account data.
+    if (error instanceof SyntaxError) throw_page_error(FILENAME, read.name, `Invalid JSON in ${PREFIX + key}`);
+    throw_page_error(FILENAME, read.name, `Could not read ${PREFIX + key}`, error);
+  }
 }
 
 function write(key, value) {
-  localStorage.setItem(PREFIX + key, JSON.stringify(value));
+  try {
+    localStorage.setItem(PREFIX + key, JSON.stringify(value));
+  } catch (error) {
+    throw_page_error(FILENAME, write.name, `Could not save ${PREFIX + key}`, error);
+  }
 }
 
 // localStorage cannot save related collections in a single transaction.
@@ -52,12 +68,25 @@ function write_collections(collections) {
       saved.push([key, previous]);
     }
   } catch (error) {
-    for (const [key, previous] of saved.reverse()) write(key, previous);
-    throw_page_error(FILENAME, write_collections.name, error);
+    const failures = [error];
+    for (const [key, previous] of saved.reverse()) {
+      try {
+        write(key, previous);
+      } catch (rollback_error) {
+        failures.push(rollback_error);
+      }
+    }
+    if (failures.length > 1) {
+      throw_page_error(FILENAME, write_collections.name, "Could not restore all changes", new AggregateError(failures));
+    }
+    throw error;
   }
 }
 
 function generate_new_id(prefix) {
+  if (typeof globalThis.crypto?.randomUUID !== "function") {
+    throw_page_error(FILENAME, generate_new_id.name, "crypto.randomUUID is unavailable in this browser context");
+  }
   return `${prefix}_${crypto.randomUUID()}`;
 }
 
@@ -80,8 +109,11 @@ export function reset_storage() {
 }
 
 export function setup_storage() {
-  const meta = read("meta", null);
-  if (meta?.schema_version !== SCHEMA_VERSION) {
+  const meta = read("meta", { schema_version: 0 });
+  if (!Number.isSafeInteger(meta?.schema_version) || meta.schema_version < 0) {
+    throw_page_error(FILENAME, setup_storage.name, "Invalid storage version");
+  }
+  if (meta.schema_version !== SCHEMA_VERSION) {
     reset_storage();
   }
 }
@@ -245,8 +277,14 @@ export function get_session() {
 }
 
 export function get_current_user() {
-  const session = get_session();
-  return session ? get_user(session.userId) : null;
+  try {
+    const session = get_session();
+    return session ? get_user(session.userId) : null;
+  } catch (error) {
+    // Do not keep showing a profile if its session can no longer be checked.
+    report_page_error(FILENAME, get_current_user.name, "Could not check the session", error);
+    return null;
+  }
 }
 
 export function login(email, password) {
@@ -261,17 +299,40 @@ export function login(email, password) {
 }
 
 export function logout() {
-  localStorage.removeItem(PREFIX + "session");
+  try {
+    localStorage.removeItem(PREFIX + "session");
+  } catch (error) {
+    throw_page_error(FILENAME, logout.name, "Could not remove the session", error);
+  }
 }
 
 function get_role(role_id) {
   return read("roles").find(role => role.id === role_id) ?? null;
 }
 
+// Supply the missing details for demo roles saved before the opportunities page existed.
+const EXAMPLE_DETAILS = {
+  roles_tabor: {
+    address: "Bristol Street, B5 7BE",
+    lookingFor: "Warm, reliable communicators who listen without judgement.",
+    inItForYou: "A full induction, a supportive team and the chance to help people move away from homelessness.",
+    checks: "DBS check arranged by Tabor Living before starting."
+  },
+  roles_bsn: {
+    lookingFor: "Someone who can explain things clearly and enjoys working with websites.",
+    inItForYou: "Use your digital skills to support young people in Birmingham."
+  }
+};
+
 export function get_open_roles() {
   return read("roles")
     .filter(role => role.status === "open")
+    .map(role => ({ ...EXAMPLE_DETAILS[role.id], ...role }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function can_view_role(role, profile) {
+  return role?.status === "open" && (profile?.age >= 18 || role.under18 === true);
 }
 
 export function get_featured_roles(limit = 2) {
@@ -361,8 +422,8 @@ export function apply_to_role(role_id, volunteer_id) {
     return { ok: false, error: "You have already applied" };
   }
 
-  if (get_role(role_id)?.status !== "open") {
-    return { ok: false, error: "This role is no longer open" };
+  if (!can_view_role(get_role(role_id), get_profile(volunteer_id))) {
+    return { ok: false, error: "This role is no longer available to you." };
   }
 
   const application_id = generate_new_id("applications");
@@ -416,6 +477,9 @@ export function send_message(role_id, volunteer_id, sender_id, text) {
   }
   if (sender_id !== volunteer_id && sender_id !== role.charityId) {
     return { ok: false, error: "The sender is not part of this conversation" };
+  }
+  if (sender_id === volunteer_id && !can_view_role(role, get_profile(volunteer_id))) {
+    return { ok: false, error: "This role is no longer available to you." };
   }
 
   const messages = read("messages");
@@ -567,10 +631,26 @@ export function get_manual_requests() {
   return read("manual_requests");
 }
 
+function get_site_views() {
+  try {
+    const views = read("site_views", 0);
+    if (!Number.isSafeInteger(views) || views < 0) {
+      throw_page_error(FILENAME, get_site_views.name, "Invalid page view count");
+    }
+    return views;
+  } catch (error) {
+    console.warn(error);
+    return null;
+  }
+}
+
 /** Count simulated site views on this device. */
 export function increment_site_views() {
+  const views = get_site_views();
+  if (views === null) return;
+
   try {
-    write("site_views", read("site_views", 0) + 1);
+    write("site_views", views + 1);
   } catch (error) {
     console.warn("Could not count this page view.", error);
   }
@@ -589,7 +669,7 @@ export function get_admin_stats() {
     applications: applications.length,
     matches: applications.filter(application => application.status === "accepted").length,
     manual_requests: get_manual_requests().length,
-    site_views: read("site_views", 0),
+    site_views: get_site_views() ?? 0,
     messages: read("messages").length,
     approved_hours: sum_hours(hours),
     pending_hours: sum_hours(hours, "pending")

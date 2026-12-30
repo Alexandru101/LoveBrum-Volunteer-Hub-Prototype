@@ -1,5 +1,5 @@
 import { get_profile, update_business } from "../../services/storage.js";
-import { save } from "./fields.js";
+import save from "../../components/save.js";
 import { setup_team } from "./team.js";
 
 export function setup_business(user) {

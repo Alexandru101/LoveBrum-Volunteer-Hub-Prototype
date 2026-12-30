@@ -1,7 +1,11 @@
+import render_messages from "../../components/messages.js";
+import { report_page_error } from "../../core/error_handler.js";
 import {
     get_roles_by_charity, get_all_applications, get_user, has_applied,
-    get_hours_for_charity, approve_hours, get_messages_for_charity, get_messages, send_message
+    get_hours_for_charity, approve_hours, get_messages_for_charity, send_message
 } from "../../services/storage.js";
+
+const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
 
 function setup_hours(user_id, roles) {
     const list = document.getElementById("hour-list");
@@ -33,7 +37,7 @@ function setup_hours(user_id, roles) {
                     if (result.ok) render_hours();
                     else status.textContent = result.error;
                 } catch (error) {
-                    console.error(error);
+                    report_page_error(FILENAME, setup_hours.name, "Could not approve hours", error);
                     status.textContent = "Could not approve hours. Check your browser storage settings.";
                 }
             });
@@ -50,7 +54,6 @@ export function setup_activity(user) {
     const form = document.getElementById("conversation");
     const { thread, reply } = form.elements;
     const status = form.querySelector('[role="status"]');
-    const messages = document.getElementById("messages");
     const threads = [];
 
     function add_thread(role_id, volunteer_id, inbound = false) {
@@ -67,46 +70,31 @@ export function setup_activity(user) {
         return threads.length - 1;
     }
 
-    function render_messages() {
+    function show_thread() {
         form.hidden = !threads.length;
         document.getElementById("inbox-empty").hidden = !form.hidden;
         if (form.hidden) return;
 
         reply.value = "";
         status.textContent = "";
-        const { role_id, volunteer_id, name } = threads[thread.selectedIndex];
-        const history = get_messages(role_id, volunteer_id);
-        messages.textContent = history.length ? "" : "No messages yet.";
-        for (const message of history) {
-            const row = document.createElement("p");
-            const sender = document.createElement("strong");
-            const body = document.createElement("span");
-            const sent = message.senderId === user.id;
-            if (sent) row.className = "sent";
-            const time = new Date(message.sentAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
-            sender.textContent = (sent ? "You" : name) + " · " + time;
-            body.textContent = message.text;
-            row.append(sender, body);
-            messages.append(row);
-        }
-        messages.scrollTop = messages.scrollHeight;
+        render_messages(threads[thread.selectedIndex], user.id, "No messages yet.");
     }
 
     for (const message of get_messages_for_charity(user.id)) {
         add_thread(message.roleId, message.volunteerId, message.senderId === message.volunteerId);
     }
-    render_messages();
-    thread.addEventListener("change", render_messages);
+    show_thread();
+    thread.addEventListener("change", show_thread);
     form.addEventListener("submit", (event) => {
         event.preventDefault();
         if (thread.selectedIndex === -1) return;
         const { role_id, volunteer_id } = threads[thread.selectedIndex];
         try {
             const result = send_message(role_id, volunteer_id, user.id, reply.value);
-            if (result.ok) render_messages();
+            if (result.ok) show_thread();
             status.textContent = result.ok ? "Message sent." : result.error;
         } catch (error) {
-            console.error(error);
+            report_page_error(FILENAME, setup_activity.name, "Could not send the message", error);
             status.textContent = "Could not send your message. Check your browser storage settings.";
         }
     });
@@ -116,7 +104,7 @@ export function setup_activity(user) {
         if (index === -1) return;
         document.querySelector('[aria-controls="activity"]').click();
         thread.selectedIndex = index;
-        render_messages();
+        show_thread();
         reply.focus();
     };
 }

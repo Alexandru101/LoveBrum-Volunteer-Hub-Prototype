@@ -1,8 +1,12 @@
+import { report_page_error } from "../../core/error_handler.js";
 import {
     get_profile, get_user, update_account, update_profile, get_roles_by_charity,
     get_applications_for_role, set_application_status, add_role, close_role
 } from "../../services/storage.js";
-import { setup_fields, save } from "./fields.js";
+import { setup_fields } from "./fields.js";
+import save from "../../components/save.js";
+
+const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
 
 function render_applicant(application, open_conversation) {
     const volunteer = get_user(application.volunteerId);
@@ -202,7 +206,10 @@ function setup_organisation(user) {
             changes.logo = reader.result;
             save_profile();
         };
-        reader.onerror = () => { message.textContent = "Could not read the logo. Try another image."; };
+        reader.onerror = () => {
+            report_page_error(FILENAME, setup_organisation.name, "Could not read the logo", reader.error);
+            message.textContent = "Could not read the logo. Try another image.";
+        };
         reader.readAsDataURL(file);
     });
 }
