@@ -131,3 +131,116 @@ h6 { font-size: clamp(1rem, 1.2vw, 1.125rem); }
   background: var(--lb-dark-red);
 }
 
+
+/* Profiles and opportunities */
+#profile,
+#opportunities {
+  --line: #e7d9d6;
+  --blush: #EF4C461A;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  padding: 1.5rem 1.625rem;
+}
+
+/* Volunteer and charity conversations */
+#messages {
+  display: grid;
+  max-height: 18rem;
+  overflow-y: auto;
+  gap: 0.625rem;
+  font-weight: 400;
+  white-space: pre-wrap;
+}
+
+#messages .sent {
+  background: var(--blush);
+}
+
+#messages strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.875rem;
+}
+
+/* Welcome banner */
+.welcome {
+  position: relative;
+  overflow: hidden;
+  padding: 2rem 30% 2rem 2.25rem;
+  border-radius: 1.625rem;
+  background: var(--blush);
+}
+
+.heart,
+.heart::before,
+.heart::after {
+  position: absolute;
+  border: 1px solid #ffbab3;
+  border-radius: 50%;
+}
+
+.heart {
+  display: grid;
+  place-items: center;
+  right: 3%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12.125rem;
+  aspect-ratio: 1;
+  color: var(--lb-red);
+}
+
+.heart::before, .heart::after {
+  content: "";
+  inset: -2.25rem;
+}
+
+.heart::after {
+  inset: -4.5rem;
+}
+
+:is(.organisation, #opportunities) .heart {
+  width: 10rem;
+  right: 5%;
+}
+
+:is(.organisation, #opportunities) .heart svg {
+  width: 5.5rem;
+  height: 5.5rem;
+  padding: 1.5rem;
+  border-radius: 50%;
+  background: white;
+}
+
+@media (max-width: 860px) {
+  .heart {
+    right: -1rem;
+    transform: translateY(-50%) scale(0.72);
+  }
+}
+
+@media (max-width: 640px) {
+  .welcome,
+  .card {
+    padding: 1.25rem;
+  }
+
+  .heart {
+    display: none;
+  }
+
+  :is(.organisation, #opportunities) .heart {
+    display: grid;
+    top: 2.25rem;
+    right: -2rem;
+    transform: translateY(-50%) scale(0.42);
+  }
+
+  :is(.organisation, #opportunities) .welcome h1 {
+    padding-right: 4.75rem;
+  }
+}

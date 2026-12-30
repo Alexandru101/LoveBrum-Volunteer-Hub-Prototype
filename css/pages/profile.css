@@ -1,7 +1,5 @@
 #profile {
-    --line: #e7d9d6;
     --muted: var(--lb-grey);
-    --blush: #EF4C461A;
     --neutral: #6D6E711A;
 
     max-width: 65rem;
@@ -38,45 +36,8 @@
     outline-offset: -1px;
 }
 
-/* Welcome banner */
-.welcome {
-    position: relative;
-    overflow: hidden;
-    padding: 2rem 30% 2rem 2.25rem;
-    border-radius: 1.625rem;
-    background: var(--blush);
-}
-
 #intro {
     max-width: 31rem;
-}
-
-.heart,
-.heart::before,
-.heart::after {
-    position: absolute;
-    border: 1px solid #ffbab3;
-    border-radius: 50%;
-}
-
-.heart {
-    display: grid;
-    place-items: center;
-    right: 3%;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 12.125rem;
-    aspect-ratio: 1;
-    color: var(--lb-red);
-}
-
-.heart::before, .heart::after {
-    content: "";
-    inset: -2.25rem;
-}
-
-.heart::after {
-    inset: -4.5rem;
 }
 
 /* Profile navigation */
@@ -119,6 +80,10 @@
 }
 
 /* Profile sections and form fields */
+#volunteering-preferences {
+    scroll-margin-top: 1rem;
+}
+
 .section {
     display: grid;
     grid-template-columns: 13.5rem minmax(0, 1fr);
@@ -134,13 +99,6 @@
 #profile small,
 .record th {
     color: var(--muted);
-}
-
-.card {
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 1.25rem;
-    padding: 1.5rem 1.625rem;
 }
 
 .fields,
@@ -396,19 +354,6 @@
     max-width: none;
 }
 
-.organisation .heart {
-    width: 10rem;
-    right: 5%;
-}
-
-.organisation .heart svg {
-    width: 5.5rem;
-    height: 5.5rem;
-    padding: 1.5rem;
-    border-radius: 50%;
-    background: white;
-}
-
 .organisation h2 + p {
     margin: 0.375rem 0 1.25rem;
 }
@@ -444,8 +389,7 @@
 
 #role-list,
 .workspace form,
-#business-details,
-#messages {
+#business-details {
     display: grid;
     gap: 1.125rem;
 }
@@ -516,8 +460,7 @@
     margin-top: 1rem;
 }
 
-.applicant a,
-#messages strong {
+.applicant a {
     display: block;
 }
 
@@ -636,23 +579,6 @@
     margin-bottom: 1rem;
 }
 
-#messages {
-    max-height: 18rem;
-    overflow-y: auto;
-    gap: 0.625rem;
-    font-weight: 400;
-    white-space: pre-wrap;
-}
-
-#messages .sent {
-    background: var(--blush);
-}
-
-#messages strong {
-    margin-bottom: 0.35rem;
-    font-size: 0.875rem;
-}
-
 /* Business and admin records */
 .organisation .record th {
     color: var(--lb-dark-red);
@@ -705,7 +631,8 @@
     margin-bottom: 0;
 }
 
-#overview .record-heading {
+#overview .record-heading,
+#manual-requests {
     margin-top: 1.75rem;
 }
 
@@ -783,11 +710,6 @@
         margin-top: 0;
     }
 
-    .heart {
-        right: -1rem;
-        transform: translateY(-50%) scale(0.72);
-    }
-
     #charity .tabs,
     .applicant,
     .role .details {
@@ -829,26 +751,6 @@
 @media (max-width: 640px) {
     #profile {
         padding: 1rem 1rem 2rem;
-    }
-
-    .welcome,
-    .card {
-        padding: 1.25rem;
-    }
-
-    .heart {
-        display: none;
-    }
-
-    .organisation .heart {
-        display: grid;
-        top: 2.25rem;
-        right: -2rem;
-        transform: translateY(-50%) scale(0.42);
-    }
-
-    .organisation .welcome h1 {
-        padding-right: 4.75rem;
     }
 
     #charity .tabs {
@@ -1018,7 +920,7 @@
         font-size: 0.875rem;
     }
 
-    #message-log td:nth-child(3) {
+    #message-log td:nth-child(3):not(:last-child) {
         font-weight: 700;
         color: var(--lb-dark-red);
     }

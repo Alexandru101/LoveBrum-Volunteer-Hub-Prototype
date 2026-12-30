@@ -1,3 +1,4 @@
+import throw_page_error, { report_page_error } from "../../core/error_handler.js";
 import {
     get_current_user, get_profile, update_account, update_profile,
     get_applications_for_volunteer, get_role_with_charity,
@@ -9,6 +10,8 @@ import { setup_activity } from "./activity.js";
 import { setup_business } from "./business.js";
 import { setup_admin } from "./admin.js";
 import { setup_goods } from "./goods.js";
+
+const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
 
 function setup_tabs(container) {
     const tabs = container.querySelectorAll(".tabs button");
@@ -68,7 +71,7 @@ function setup_preferences(user) {
             const result = update_profile(user.id, changes);
             message.textContent = result.ok ? "Profile saved." : result.error;
         } catch (error) {
-            console.error(error);
+            report_page_error(FILENAME, setup_preferences.name, "Could not save the volunteer profile", error);
             message.textContent = "Could not save all changes. Check your browser storage settings.";
         }
     });
@@ -135,7 +138,7 @@ function setup_hours(user_id) {
             render_hours();
             message.textContent = "Hours submitted for approval.";
         } catch (error) {
-            console.error(error);
+            report_page_error(FILENAME, setup_hours.name, "Could not log hours", error);
             message.textContent = "Could not save your hours. Check your browser storage settings.";
         }
     });
@@ -171,9 +174,18 @@ export default function main() {
     } else if (user.type === "admin") {
         setup_tabs(admin);
         setup_admin();
+    } else {
+        throw_page_error(FILENAME, main.name, "Unknown account type");
     }
 
     document.getElementById("profile").hidden = false;
+
+    // The browser can't jump to the section while the profile is hidden.
+    const preferences = document.querySelector("#volunteering-preferences:target");
+    if (preferences && !volunteer.hidden) {
+        preferences.querySelector("select").focus({ preventScroll: true });
+        preferences.scrollIntoView({ behavior: "instant" });
+    }
 
     // A cached page or a second tab may belong to a previous session.
     function check_session() {

@@ -1,4 +1,5 @@
-import throw_page_error from "../core/error_handler.js";
+import throw_page_error, { report_page_error } from "../core/error_handler.js";
+import load_html from "./load_html.js";
 import { get_current_user, logout } from "../services/storage.js";
 
 const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
@@ -30,19 +31,30 @@ function set_active_link() {
 
 function init_account_links() {
     const signin = document.getElementById("navbar-signin");
+    const opportunities = document.getElementById("navbar-opportunities");
     const profile = document.getElementById("navbar-profile");
     const signout = document.getElementById("navbar-signout");
-
-    function update_links() {
-        const signed_in = Boolean(get_current_user());
-        signin.hidden = signed_in;
-        profile.hidden = !signed_in;
-        signout.hidden = !signed_in;
+    const button = signout?.querySelector("button");
+    if (!signin || !opportunities || !profile || !button) {
+        throw_page_error(FILENAME, init_account_links.name, "Missing account links or sign-out button");
     }
 
-    signout.querySelector("button").addEventListener("click", () => {
-        logout();
-        window.location.replace("/registration.html");
+    function update_links() {
+        const user = get_current_user();
+        opportunities.hidden = user?.type !== "volunteer";
+        signin.hidden = Boolean(user);
+        profile.hidden = !user;
+        signout.hidden = !user;
+    }
+
+    button.addEventListener("click", () => {
+        try {
+            logout();
+            window.location.replace("/registration.html");
+        } catch (error) {
+            report_page_error(FILENAME, init_account_links.name, "Could not sign out", error);
+            window.alert("Could not sign out. Check your browser storage settings.");
+        }
     });
 
     update_links();
@@ -102,11 +114,7 @@ export default async function setup_navbar() {
     const navbar = document.getElementById("navbar");
     if (!navbar) throw_page_error(FILENAME, func_name, "Not found 'navbar' element");
 
-    const response = await fetch(NAVBAR_HTML_FILEPATH);
-    if (!response.ok) throw_page_error(FILENAME, func_name, "Failed to fetch navbar HTML");
-
-    const navbar_HTML = await response.text();
-    navbar.innerHTML = navbar_HTML;
+    navbar.innerHTML = await load_html(NAVBAR_HTML_FILEPATH, FILENAME, func_name);
 
     if (!document.querySelector(`link[href="${NAVBAR_CSS_FILEPATH}"]`)) {
         const navbar_CSS = document.createElement("link");

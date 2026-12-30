@@ -1,4 +1,7 @@
+import { report_page_error } from "../../core/error_handler.js";
 import { get_business_volunteers, get_hours_for_volunteer, get_user, sum_hours } from "../../services/storage.js";
+
+const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
 
 function get_report(profile) {
     const members = get_business_volunteers(profile.userId).map(volunteer => {
@@ -37,8 +40,8 @@ function download_report(report) {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     link.download = "LoveBrum-team-hours.csv";
-    link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    link.click();
 }
 
 export function setup_team(admin = false) {
@@ -50,7 +53,14 @@ export function setup_team(admin = false) {
     let report;
 
     headings[3].hidden = admin;
-    download.addEventListener("click", () => download_report(report));
+    download.addEventListener("click", () => {
+        try {
+            download_report(report);
+        } catch (error) {
+            report_page_error(FILENAME, download_report.name, "Could not download the team report", error);
+            window.alert("Could not download the team report. Please try again.");
+        }
+    });
 
     return function render_team(profile) {
         report = get_report(profile);

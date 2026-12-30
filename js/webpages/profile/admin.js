@@ -1,8 +1,11 @@
+import throw_page_error, { report_page_error } from "../../core/error_handler.js";
 import {
-    get_admin_stats, get_all_applications, get_all_messages, has_applied,
+    get_admin_stats, get_all_applications, get_all_messages, get_manual_requests, has_applied,
     get_role_with_charity, get_user, get_businesses, get_profile
 } from "../../services/storage.js";
 import { setup_team } from "./team.js";
+
+const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
 
 function filter_records(table, matches, empty_text) {
     const rows = table.tBodies[0].rows;
@@ -51,23 +54,27 @@ function setup_applications() {
     filter_applications();
 }
 
+function add_message(table, timestamp, ...values) {
+    const row = table.tBodies[0].insertRow();
+    const time = new Date(timestamp).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+    for (const value of [time, ...values]) {
+        row.insertCell().textContent = value;
+    }
+}
+
 function setup_messages() {
-    const table = document.querySelector("#message-log table");
+    const table = document.querySelector('#message-log [aria-labelledby="monitoring"]');
     const search = document.getElementById("message-search");
 
     for (const message of get_all_messages()) {
         const role = get_role_with_charity(message.roleId);
-        const time = new Date(message.sentAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
         let sender = role?.charity?.org ?? "Charity";
         if (message.senderId === message.volunteerId) {
             const applied = has_applied(message.roleId, message.volunteerId);
             sender = applied ? get_user(message.volunteerId)?.name ?? "Volunteer" : "Volunteer";
         }
 
-        const row = table.tBodies[0].insertRow();
-        for (const value of [time, sender, role?.title ?? "Role unavailable", message.text]) {
-            row.insertCell().textContent = value;
-        }
+        add_message(table, message.sentAt, sender, role?.title ?? "Role unavailable", message.text);
     }
 
     function filter_messages() {
@@ -77,6 +84,19 @@ function setup_messages() {
 
     search.addEventListener("input", filter_messages);
     filter_messages();
+}
+
+function setup_manual_requests() {
+    const requests = get_manual_requests();
+    if (!requests.length) return;
+
+    const section = document.getElementById("manual-requests");
+    const table = section.querySelector("table");
+    for (const request of requests) {
+        const volunteer = get_user(request.volunteerId);
+        add_message(table, request.createdAt, volunteer?.name ?? "Volunteer", request.text);
+    }
+    section.hidden = false;
 }
 
 function setup_reports() {
@@ -92,7 +112,19 @@ function setup_reports() {
     for (const business of businesses) picker.add(new Option(business.org, business.userId));
 
     const render_team = setup_team(true);
-    picker.addEventListener("change", () => render_team(get_profile(picker.value)));
+    let selected = picker.value;
+    picker.addEventListener("change", () => {
+        try {
+            const business = get_profile(picker.value);
+            if (!business) throw_page_error(FILENAME, setup_reports.name, "Business profile unavailable");
+            render_team(business);
+            selected = picker.value;
+        } catch (error) {
+            picker.value = selected;
+            report_page_error(FILENAME, setup_reports.name, "Could not load the team report", error);
+            window.alert("Could not load the selected business. The previous report is still shown.");
+        }
+    });
     render_team(businesses[0]);
 }
 
@@ -108,5 +140,6 @@ export function setup_admin() {
 
     setup_applications();
     setup_messages();
+    setup_manual_requests();
     setup_reports();
 }

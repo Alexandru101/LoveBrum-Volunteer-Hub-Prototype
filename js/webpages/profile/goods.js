@@ -1,5 +1,6 @@
 import { get_goods, get_profile, add_good, claim_good } from "../../services/storage.js";
-import { setup_fields, save } from "./fields.js";
+import { setup_fields } from "./fields.js";
+import save from "../../components/save.js";
 
 export function setup_goods(user) {
     const donor = user.type === "business";
@@ -10,10 +11,14 @@ export function setup_goods(user) {
 
     function claim(listing) {
         if (!window.confirm("Claim “" + listing.item + "” for your charity?")) return;
-        if (save(() => claim_good(listing.id, user.id), message)) {
+        const claimed = save(() => {
+            const result = claim_good(listing.id, user.id);
+            render_goods();
+            return result;
+        }, message);
+        if (claimed) {
             message.textContent = "Item claimed. Email the business to arrange collection.";
         }
-        render_goods();
     }
 
     function render_goods() {

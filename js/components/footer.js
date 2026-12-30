@@ -1,4 +1,5 @@
-import throw_page_error from "../core/error_handler.js";
+import throw_page_error, { report_page_error } from "../core/error_handler.js";
+import load_html from "./load_html.js";
 import { reset_storage } from "../services/storage.js";
 
 const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
@@ -13,8 +14,13 @@ function init_footer_events() {
   if (!footer_logout) throw_page_error(FILENAME, func_name, "Not found footer 'footer_logout' element");
 
   function wipe_data() {
-    reset_storage();
-    window.location.reload();
+    try {
+      reset_storage();
+      window.location.reload();
+    } catch (error) {
+      report_page_error(FILENAME, wipe_data.name, "Could not reset saved data", error);
+      window.alert("Could not clear all saved data. Check your browser storage settings.");
+    }
   };
 
   footer_logout.addEventListener("click", wipe_data);
@@ -26,11 +32,7 @@ export default async function setup_footer() {
   const footer = document.getElementById("footer");
   if (!footer) throw_page_error(FILENAME, func_name, "Not found 'footer' element");
 
-  const response = await fetch(FOOTER_HTML_FILEPATH);
-  if (!response.ok) throw_page_error(FILENAME, func_name, "Failed to fetch footer HTML");
-
-  const footer_HTML = await response.text();
-  footer.innerHTML = footer_HTML;
+  footer.innerHTML = await load_html(FOOTER_HTML_FILEPATH, FILENAME, func_name);
 
   if (!document.querySelector(`link[href="${FOOTER_CSS_FILEPATH}"]`)) {
     const footer_CSS = document.createElement("link");
