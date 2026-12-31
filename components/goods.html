@@ -1,0 +1,43 @@
+<template id="goods-panel">
+    <h2>Surplus goods</h2>
+    <p>Claim items your charity can use, then contact the business to arrange collection.</p>
+    <p role="status"></p>
+    <div id="goods-list" class="card"></div>
+</template>
+
+<template id="business-panel">
+    <h2>Offer surplus goods</h2>
+    <p>Give local charities furniture, equipment or supplies your team no longer needs.</p>
+
+    <div class="goods-panels">
+        <form id="offer" class="card fields" method="post">
+            <label class="wide">
+                Item description
+                <input name="item" placeholder="e.g. 4 laptops or 10 stackable chairs" maxlength="200" pattern=".*\S.*" required>
+            </label>
+            <label class="wide">
+                Collection area
+                <select name="area" required></select>
+            </label>
+            <div class="actions wide">
+                <button type="submit" class="link link-primary">List item</button>
+                <p role="status"></p>
+            </div>
+        </form>
+
+        <section class="card">
+            <h3>Your listings</h3>
+            <div id="business-goods"></div>
+        </section>
+    </div>
+</template>
+
+<template id="goods-template">
+    <article class="listing">
+        <strong></strong>
+        <p></p>
+        <span class="badge" hidden></span>
+        <button type="button" class="link link-secondary" hidden>Claim item</button>
+        <a hidden></a>
+    </article>
+</template>

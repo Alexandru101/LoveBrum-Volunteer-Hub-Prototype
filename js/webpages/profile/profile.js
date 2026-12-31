@@ -4,26 +4,15 @@ import {
     get_applications_for_volunteer, get_role_with_charity,
     get_hours_for_volunteer, sum_hours, log_hours
 } from "../../services/storage.js";
-import { setup_fields } from "./fields.js";
+import { setup_fields } from "../../components/fields.js";
 import { setup_charity } from "./charity.js";
 import { setup_activity } from "./activity.js";
 import { setup_business } from "./business.js";
 import { setup_admin } from "./admin.js";
-import { setup_goods } from "./goods.js";
+import { setup_goods } from "../../components/goods.js";
+import setup_tabs from "../../components/tabs.js";
 
 const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
-
-function setup_tabs(container) {
-    const tabs = container.querySelectorAll(".tabs button");
-    for (const tab of tabs) {
-        tab.addEventListener("click", () => {
-            for (const button of tabs) {
-                button.setAttribute("aria-pressed", button === tab);
-                document.getElementById(button.getAttribute("aria-controls")).hidden = button !== tab;
-            }
-        });
-    }
-}
 
 function setup_preferences(user) {
     const form = document.getElementById("preferences");
@@ -166,11 +155,11 @@ export default function main() {
         setup_tabs(charity);
         const open_conversation = setup_activity(user);
         setup_charity(user, open_conversation);
-        setup_goods(user);
+        setup_goods(user, document.getElementById("marketplace"));
     } else if (user.type === "business") {
         setup_tabs(business);
         setup_business(user);
-        setup_goods(user);
+        setup_goods(user, document.getElementById("donations"));
     } else if (user.type === "admin") {
         setup_tabs(admin);
         setup_admin();
@@ -185,6 +174,11 @@ export default function main() {
     if (preferences && !volunteer.hidden) {
         preferences.querySelector("select").focus({ preventScroll: true });
         preferences.scrollIntoView({ behavior: "instant" });
+    }
+
+    if (!charity.hidden && window.location.hash === "#post-role") {
+        charity.querySelector('[aria-controls="post-role"]').click();
+        document.querySelector('#new-role [name="title"]').focus();
     }
 
     // A cached page or a second tab may belong to a previous session.

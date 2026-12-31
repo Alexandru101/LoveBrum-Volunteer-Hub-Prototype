@@ -41,7 +41,7 @@ function init_account_links() {
 
     function update_links() {
         const user = get_current_user();
-        opportunities.hidden = user?.type !== "volunteer";
+        opportunities.hidden = !user;
         signin.hidden = Boolean(user);
         profile.hidden = !user;
         signout.hidden = !user;

@@ -23,12 +23,6 @@ function show_details(role) {
     document.querySelector("#details .commitment").textContent = role.commitment;
     document.getElementById("needed").textContent = role.needed;
 
-    for (const item of document.querySelectorAll("#matches li")) {
-        const matched = role.matches[item.dataset.match];
-        item.classList.toggle("matched", matched);
-        item.setAttribute("aria-label", item.textContent + (matched ? " matched" : " not matched"));
-    }
-
     document.getElementById("description").textContent = role.description;
     const duties = document.getElementById("duties");
     duties.replaceChildren();
@@ -46,7 +40,16 @@ function show_details(role) {
     document.getElementById("checks").textContent = role.checks || "Ask the charity about any checks before you start.";
 }
 
-export function setup_details(user_id) {
+export function setup_details(user) {
+    if (user.type !== "volunteer") {
+        const manage = document.getElementById("manage-role");
+        return function show_listing(role) {
+            show_details(role);
+            manage.hidden = role.charityId !== user.id;
+        };
+    }
+
+    const user_id = user.id;
     const apply = document.getElementById("apply");
     const application = document.getElementById("application");
     const applications = new Map(get_applications_for_volunteer(user_id).map(item => [item.roleId, item.status]));
@@ -81,6 +84,13 @@ export function setup_details(user_id) {
         if (role) drafts.set(role.id, message.value);
         role = selected;
         show_details(role);
+
+        for (const item of document.querySelectorAll("#matches li")) {
+            const matched = role.matches[item.dataset.match];
+            item.classList.toggle("matched", matched);
+            item.setAttribute("aria-label", item.textContent + (matched ? " matched" : " not matched"));
+        }
+
         apply.hidden = applications.has(role.id);
         application.textContent = apply.hidden ? "Application " + applications.get(role.id) + "." : "";
 

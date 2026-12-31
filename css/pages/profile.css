@@ -40,30 +40,6 @@
     max-width: 31rem;
 }
 
-/* Profile navigation */
-.tabs {
-    display: flex;
-    gap: 1.75rem;
-    margin: 1.25rem 0 1.75rem;
-    border-bottom: 1px solid var(--line);
-    color: var(--muted);
-}
-
-.tabs button {
-    background: transparent;
-    color: inherit;
-    border: none;
-    border-bottom: 3px solid transparent;
-    padding: 0.75rem 0;
-    font-size: 1rem;
-    font-weight: 600;
-}
-
-#profile .tabs [aria-pressed="true"] {
-    border-color: var(--lb-red);
-    color: var(--lb-dark-red);
-}
-
 .badge,
 .skills button {
     display: inline-block;
@@ -657,48 +633,6 @@
     white-space: pre-wrap;
 }
 
-/* Surplus goods */
-#offer .actions {
-    justify-content: flex-start;
-}
-
-#marketplace [role="status"]:not(:empty) {
-    margin-bottom: 1rem;
-}
-
-.listing {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.5rem 1rem;
-}
-
-#business-goods .listing,
-.listing + .listing {
-    border-top: 1px solid var(--line);
-    padding-top: 1rem;
-}
-
-.listing + .listing {
-    margin-top: 1rem;
-}
-
-.listing strong,
-.listing a {
-    grid-column: 1 / -1;
-}
-
-.listing p {
-    color: var(--muted);
-    font-size: 0.9375rem;
-}
-
-.listing .badge {
-    white-space: normal;
-    max-width: 15rem;
-    text-align: center;
-}
-
 /* Responsive layout */
 @media (max-width: 860px) {
     .section {
@@ -931,19 +865,6 @@
         color: var(--lb-dark-red);
         font-size: 0.875rem;
         font-weight: 700;
-    }
-
-    #charity-goods .listing {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    #charity-goods .badge {
-        justify-self: start;
-        margin-left: 0;
-    }
-
-    #business-goods .badge {
-        max-width: 9rem;
     }
 }
 

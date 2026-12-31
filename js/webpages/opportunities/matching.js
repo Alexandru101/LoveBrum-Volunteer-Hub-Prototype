@@ -1,4 +1,7 @@
+import throw_page_error from "../../core/error_handler.js";
 import { can_view_role, get_open_roles, get_profile } from "../../services/storage.js";
+
+const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
 
 function fits_schedule(preference, requirement) {
     return preference === "Flexible" || requirement === "Flexible" || preference === requirement;
@@ -19,24 +22,32 @@ function public_location(role) {
     return role.address || role.area;
 }
 
-export function get_opportunities(profile) {
+export function get_opportunities(user) {
+    const volunteer = user.type === "volunteer";
+    const profile = volunteer ? get_profile(user.id) : null;
+    if (volunteer && !profile) throw_page_error(FILENAME, get_opportunities.name, "Missing volunteer profile");
+
     const opportunities = [];
 
     for (const role of get_open_roles()) {
-        if (!can_view_role(role, profile)) continue;
+        if (volunteer && !can_view_role(role, profile)) continue;
         const charity = get_profile(role.charityId);
         if (!charity) continue;
 
-        const matches = match_role(role, profile);
         const schedule = [...new Set([role.time, role.window])];
-        opportunities.push({
-            ...role, charity, matches, schedule,
-            score: Object.values(matches).filter(Boolean).length,
+        const opportunity = {
+            ...role, charity, schedule,
             commitment: schedule.join(" · "),
             location: public_location(role),
             area: role.remote ? "Remote" : role.area
-        });
+        };
+        if (volunteer) {
+            opportunity.matches = match_role(role, profile);
+            opportunity.score = Object.values(opportunity.matches).filter(Boolean).length;
+        }
+        opportunities.push(opportunity);
     }
 
-    return opportunities.sort((a, b) => b.score - a.score);
+    if (volunteer) opportunities.sort((a, b) => b.score - a.score);
+    return opportunities;
 }

@@ -606,12 +606,7 @@
                     </div>
                 </section>
 
-                <section id="marketplace" hidden>
-                    <h2>Surplus goods</h2>
-                    <p>Claim items your charity can use, then contact the business to arrange collection.</p>
-                    <p role="status"></p>
-                    <div id="charity-goods" class="card"></div>
-                </section>
+                <section id="marketplace" class="exchange" hidden></section>
             </div>
 
             <div id="business" hidden>
@@ -667,32 +662,7 @@
                     <p id="team-help"></p>
                 </section>
 
-                <section id="donations" hidden>
-                    <h2>Offer surplus goods</h2>
-                    <p>Give local charities furniture, equipment or supplies your team no longer needs.</p>
-
-                    <div class="activity-panels">
-                        <form id="offer" class="card fields" method="post">
-                            <label class="wide">
-                                Item description
-                                <input name="item" placeholder="e.g. 4 laptops or 10 stackable chairs" maxlength="200" pattern=".*\S.*" required>
-                            </label>
-                            <label class="wide">
-                                Collection area
-                                <select name="area" required></select>
-                            </label>
-                            <div class="actions wide">
-                                <button type="submit" class="link link-primary">List item</button>
-                                <p role="status"></p>
-                            </div>
-                        </form>
-
-                        <section class="card">
-                            <h3>Your listings</h3>
-                            <div id="business-goods"></div>
-                        </section>
-                    </div>
-                </section>
+                <section id="donations" class="exchange" hidden></section>
 
                 <section id="business-profile" hidden>
                     <h2>Business profile</h2>
@@ -858,16 +828,6 @@
                     </div>
                 </section>
             </div>
-
-            <template id="goods-template">
-                <article class="listing">
-                    <strong></strong>
-                    <p></p>
-                    <span class="badge" hidden></span>
-                    <button type="button" class="link link-secondary" hidden>Claim item</button>
-                    <a hidden></a>
-                </article>
-            </template>
         </main>
 
         <footer id="footer"></footer>
