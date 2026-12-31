@@ -1,6 +1,7 @@
 import render_messages from "../../components/messages.js";
 import save from "../../components/save.js";
 import { apply_to_role, get_applications_for_volunteer, send_message } from "../../services/storage.js";
+import setup_sharing from "./sharing.js";
 
 function show_optional_field(id, value) {
     const field = document.getElementById(id);
@@ -43,9 +44,11 @@ function show_details(role) {
 export function setup_details(user) {
     if (user.type !== "volunteer") {
         const manage = document.getElementById("manage-role");
+        const share = user.type === "business" ? setup_sharing() : null;
         return function show_listing(role) {
             show_details(role);
             manage.hidden = role.charityId !== user.id;
+            if (share) share(role);
         };
     }
 

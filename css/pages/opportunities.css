@@ -96,6 +96,7 @@
 }
 
 #empty,
+#share-role,
 .organisation-name,
 .meta,
 .meta span,
@@ -278,6 +279,18 @@ dt,
 
 .facts dd {
     margin: 0.25rem 0 0 1.75rem;
+}
+
+#share-role {
+    flex-wrap: wrap;
+    gap: 0.625rem 1rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9375rem;
+}
+
+#share-role p {
+    flex: 1 1 14rem;
 }
 
 #matches {
