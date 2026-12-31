@@ -196,8 +196,10 @@
 }
 
 #postcode,
-.actions p {
-    color: var(--lb-red);
+.actions p,
+.record .badge,
+#applications a {
+    color: var(--lb-dark-red);
 }
 
 /* Profile summaries */
@@ -224,10 +226,6 @@
     stroke-linejoin: round;
 }
 
-.record .badge {
-    color: var(--lb-red);
-}
-
 .stats p {
     margin-top: 0.5rem;
     font-weight: 400;
@@ -241,7 +239,33 @@
     color: var(--lb-black);
 }
 
-/* Hours record */
+/* Applications and hours */
+#applications {
+    margin-bottom: 1.75rem;
+}
+
+#applications .card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-block: 1rem;
+}
+
+#applications a {
+    font-weight: 700;
+}
+
+#applications p {
+    color: var(--muted);
+}
+
+#applications .badge {
+    flex-shrink: 0;
+    text-transform: capitalize;
+}
+
 .record {
     margin-top: 0.8rem;
     overflow-x: auto;
@@ -356,7 +380,8 @@
     border-radius: 1rem;
 }
 
-.organisation .badge {
+.organisation .badge,
+#applications .badge {
     font-family: var(--font-body);
     letter-spacing: normal;
     color: var(--lb-dark-red);
@@ -483,8 +508,9 @@
     padding-inline: 0;
 }
 
-#charity-logo {
-    max-width: 10rem;
+#charity-logo,
+#charity-photo {
+    max-width: min(100%, 12rem);
     max-height: 6rem;
 }
 
@@ -762,6 +788,7 @@
 
     #hours .stats .card {
         grid-template-columns: 1fr auto;
+        gap: 0.5rem;
         align-items: center;
         padding: 1rem 4.5rem 1rem 1rem;
     }

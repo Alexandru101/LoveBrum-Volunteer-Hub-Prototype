@@ -1,10 +1,12 @@
 import throw_page_error, { report_page_error } from "../../core/error_handler.js";
 import {
-    get_current_user, get_profile, update_account, update_profile,
-    get_applications_for_volunteer, get_role_with_charity,
-    get_hours_for_volunteer, sum_hours, log_hours
+    get_current_user, get_profile, update_profile,
+    get_applications_for_volunteer, get_role_with_charity, can_view_role,
+    get_hours_for_volunteer, sum_hours, log_hours, local_date
 } from "../../services/storage.js";
+import { get_postcode, setup_address } from "../../components/address.js";
 import { setup_fields } from "../../components/fields.js";
+import save from "../../components/save.js";
 import { setup_charity } from "./charity.js";
 import { setup_activity } from "./activity.js";
 import { setup_business } from "./business.js";
@@ -14,7 +16,7 @@ import setup_tabs from "../../components/tabs.js";
 
 const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
 
-function setup_preferences(user) {
+function setup_preferences(user, refresh_applications) {
     const form = document.getElementById("preferences");
     const fields = form.elements;
     const message = form.querySelector('[role="status"]');
@@ -24,69 +26,94 @@ function setup_preferences(user) {
     setup_fields(form, skills);
     fields.namedItem("name").value = user.name;
     fields.email.value = user.email;
-    for (const key of ["age", "roleCategory", "address", "area", "roleType", "window", "time", "dbs", "employer"]) {
+    for (const key of ["age", "roleCategory", "address", "area", "roleType", "window", "time", "dbs", "employer", "qualifications"]) {
         if (profile[key] != null) fields[key].value = profile[key];
     }
     fields.remote.checked = profile.remote;
     for (const cause of fields.causes) cause.checked = profile.causes?.includes(cause.value);
 
-    function check_address() {
-        const valid = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i.test(fields.address.value);
-        document.getElementById("postcode").hidden = !valid;
-        fields.address.setCustomValidity(valid ? "" : "Include a UK postcode, for example B11 2BF.");
+    const check_address = setup_address(form, text => { message.textContent = text; });
+    let saved_address = fields.address.value.trim();
+
+    function show_postcode() {
+        const postcode = get_postcode(fields.address.value);
+        document.getElementById("postcode").hidden = !postcode;
+        fields.address.setCustomValidity(postcode ? "" : "Include a UK postcode, for example B11 2BF.");
     }
 
-    check_address();
-    fields.address.addEventListener("input", check_address);
+    show_postcode();
+    fields.address.addEventListener("input", show_postcode);
     form.addEventListener("input", () => { message.textContent = ""; });
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const data = new FormData(form);
         const { name, email, ...changes } = Object.fromEntries(data);
         changes.age = Number(changes.age);
         changes.address = changes.address.trim();
         changes.employer = changes.employer.trim();
+        changes.qualifications = changes.qualifications.trim();
         changes.remote = fields.remote.checked;
         changes.causes = data.getAll("causes");
         changes.skills = [...skills];
 
-        try {
-            const account = update_account(user.id, { name, email });
-            if (!account.ok) {
-                message.textContent = account.error;
-                return;
-            }
-            document.getElementById("profile-name").textContent = name.trim();
-            const result = update_profile(user.id, changes);
-            message.textContent = result.ok ? "Profile saved." : result.error;
-        } catch (error) {
-            report_page_error(FILENAME, setup_preferences.name, "Could not save the volunteer profile", error);
-            message.textContent = "Could not save all changes. Check your browser storage settings.";
+        if (changes.address !== saved_address && !await check_address(changes.address)) return;
+
+        if (!save(() => update_profile(user.id, changes, { name, email }), message)) return;
+        saved_address = changes.address;
+        if (profile.age !== changes.age) {
+            profile.age = changes.age;
+            refresh_applications();
         }
+        document.getElementById("profile-name").textContent = name.trim();
+        message.textContent = "Profile saved.";
     });
+}
+
+function show_applications(user_id, picker) {
+    const applications = get_applications_for_volunteer(user_id);
+    const list = document.getElementById("applications");
+    const template = document.getElementById("application-template");
+    const profile = get_profile(user_id);
+    const roles = new Map();
+    let active = 0;
+
+    picker.replaceChildren();
+    list.querySelectorAll(".card").forEach(card => card.remove());
+    for (const application of applications.reverse()) {
+        const role = get_role_with_charity(application.roleId);
+        if (!role || !can_view_role(role, profile)) continue;
+        roles.set(application.id, role.title);
+        const card = template.content.firstElementChild.cloneNode(true);
+        const link = card.querySelector("a");
+        link.href = "/opportunities.html?role=" + encodeURIComponent(role.id);
+        link.textContent = role.title;
+        card.querySelector("p").textContent = role.charity.org + (role.status === "closed" ? " · Role closed" : "");
+        card.querySelector(".badge").textContent = application.status;
+        list.append(card);
+        if (application.status !== "declined") active++;
+        if (application.status === "accepted") {
+            picker.add(new Option(role.title + " — " + role.charity.org, application.id));
+        }
+    }
+
+    list.hidden = !roles.size;
+    document.getElementById("active").textContent = active;
+    return roles;
 }
 
 function setup_hours(user_id) {
     const form = document.getElementById("log");
     const fields = form.elements;
     const message = form.querySelector('[role="status"]');
-    const applications = get_applications_for_volunteer(user_id);
-    const roles = new Map();
+    let roles;
+    fields.date.max = local_date();
 
-    for (const application of applications) {
-        const role = get_role_with_charity(application.roleId);
-        if (!role) continue;
-        roles.set(application.id, role.title);
-        if (application.status === "accepted") {
-            fields.application.add(new Option(role.title + " — " + role.charity.org, application.id));
-        }
-    }
-
-    const active = applications.filter(application => application.status !== "declined");
-    document.getElementById("active").textContent = active.length;
-    if (!fields.application.length) {
-        message.textContent = "You can log hours once a charity accepts your application.";
-        for (const field of fields) field.disabled = true;
+    function refresh_applications() {
+        roles = show_applications(user_id, fields.application);
+        const disabled = !fields.application.length;
+        message.textContent = disabled ? "You can log hours once a charity accepts your application." : "";
+        for (const field of fields) field.disabled = disabled;
+        render_hours();
     }
 
     function render_hours() {
@@ -103,7 +130,8 @@ function setup_hours(user_id) {
         }
         for (const entry of entries) {
             const row = table.insertRow();
-            for (const value of [entry.date, roles.get(entry.applicationId), entry.hours, entry.note]) {
+            const title = roles.get(entry.applicationId) || "Previous role";
+            for (const value of [entry.date, title, entry.hours, entry.note]) {
                 row.insertCell().textContent = value;
             }
             const badge = document.createElement("span");
@@ -113,7 +141,7 @@ function setup_hours(user_id) {
         }
     }
 
-    render_hours();
+    refresh_applications();
     form.addEventListener("submit", (event) => {
         event.preventDefault();
         const { application, date, hours, note } = fields;
@@ -131,11 +159,13 @@ function setup_hours(user_id) {
             message.textContent = "Could not save your hours. Check your browser storage settings.";
         }
     });
+    return refresh_applications;
 }
 
 export default function main() {
     const user = get_current_user();
-    if (!user) return window.location.replace("/registration.html");
+    const show_hours = window.location.hash === "#hours";
+    if (!user) return window.location.replace(show_hours ? "/registration.html?next=hours" : "/registration.html");
 
     const volunteer = document.getElementById("volunteer");
     const charity = document.getElementById("charity");
@@ -149,8 +179,8 @@ export default function main() {
     document.getElementById("profile-name").textContent = user.name;
     if (user.type === "volunteer") {
         setup_tabs(volunteer);
-        setup_preferences(user);
-        setup_hours(user.id);
+        const refresh_applications = setup_hours(user.id);
+        setup_preferences(user, refresh_applications);
     } else if (user.type === "charity") {
         setup_tabs(charity);
         const open_conversation = setup_activity(user);
@@ -169,6 +199,13 @@ export default function main() {
 
     document.getElementById("profile").hidden = false;
 
+    if (show_hours) {
+        const panels = { volunteer: "hours", charity: "activity", business: "team", admin: "overview" };
+        const tab = document.querySelector(`[aria-controls="${panels[user.type]}"]`);
+        tab.click();
+        tab.focus({ preventScroll: true });
+    }
+
     // The browser can't jump to the section while the profile is hidden.
     const preferences = document.querySelector("#volunteering-preferences:target");
     if (preferences && !volunteer.hidden) {
@@ -182,8 +219,8 @@ export default function main() {
     }
 
     // A cached page or a second tab may belong to a previous session.
-    function check_session() {
-        if (get_current_user()?.id !== user.id) window.location.reload();
+    function check_session(event) {
+        if (event.persisted || get_current_user()?.id !== user.id) window.location.reload();
     }
 
     window.addEventListener("pageshow", check_session);

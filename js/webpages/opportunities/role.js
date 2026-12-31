@@ -1,4 +1,5 @@
 import render_messages from "../../components/messages.js";
+import { show_charity_images } from "../../components/charity_images.js";
 import save from "../../components/save.js";
 import { apply_to_role, get_applications_for_volunteer, send_message } from "../../services/storage.js";
 import setup_sharing from "./sharing.js";
@@ -11,10 +12,7 @@ function show_optional_field(id, value) {
 }
 
 function show_details(role) {
-    const logo = document.getElementById("logo");
-    logo.hidden = !role.charity.consent || !role.charity.logo;
-    if (logo.hidden) logo.removeAttribute("src");
-    else logo.src = role.charity.logo;
+    show_charity_images(role.charity, document.getElementById("logo"), document.getElementById("photo"));
 
     document.getElementById("charity").textContent = role.charity.org;
     document.getElementById("role-title").textContent = role.title;

@@ -115,7 +115,7 @@
 }
 
 form [role="status"] {
-    color: var(--lb-red);
+    color: var(--lb-dark-red);
 }
 
 .form-submit {
@@ -140,7 +140,7 @@ form [role="status"] {
     border-radius: 0.75rem;
 }
 .demo-accounts h2 {
-    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+    font-size: 1.5rem;
 }
 .demo-accounts p {
     font-size: 0.9rem;

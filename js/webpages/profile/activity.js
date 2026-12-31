@@ -2,6 +2,7 @@ import render_messages from "../../components/messages.js";
 import { report_page_error } from "../../core/error_handler.js";
 import {
     get_roles_by_charity, get_all_applications, get_user, has_applied,
+    get_profile, get_role_with_charity, can_view_role,
     get_hours_for_charity, approve_hours, get_messages_for_charity, send_message
 } from "../../services/storage.js";
 
@@ -70,20 +71,36 @@ export function setup_activity(user) {
         return threads.length - 1;
     }
 
+    function check_access() {
+        const selected = threads[thread.selectedIndex];
+        if (!selected) return;
+        const role = get_role_with_charity(selected.role_id);
+        const available = can_view_role(role, get_profile(selected.volunteer_id));
+        reply.disabled = !available;
+        form.querySelector('[type="submit"]').disabled = !available;
+        status.textContent = available ? "" : "This conversation is read-only because the role is no longer available.";
+    }
+
     function show_thread() {
         form.hidden = !threads.length;
         document.getElementById("inbox-empty").hidden = !form.hidden;
         if (form.hidden) return;
 
         reply.value = "";
-        status.textContent = "";
+        check_access();
         render_messages(threads[thread.selectedIndex], user.id, "No messages yet.");
     }
 
     for (const message of get_messages_for_charity(user.id)) {
         add_thread(message.roleId, message.volunteerId, message.senderId === message.volunteerId);
     }
+    for (const application of get_all_applications()) {
+        if (application.status === "accepted" && roles.has(application.roleId)) {
+            add_thread(application.roleId, application.volunteerId);
+        }
+    }
     show_thread();
+    document.querySelector('[aria-controls="activity"]').addEventListener("click", check_access);
     thread.addEventListener("change", show_thread);
     form.addEventListener("submit", (event) => {
         event.preventDefault();

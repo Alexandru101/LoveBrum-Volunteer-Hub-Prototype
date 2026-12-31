@@ -34,7 +34,7 @@
 
             <div class="home-links">
               <a href="/opportunities.html" class="link link-primary">Find a volunteering opportunity</a>
-              <a href="/registration.html" class="link link-secondary">Register a cause</a>
+              <a href="/registration.html?type=charity" class="link link-secondary">Register a cause</a>
             </div>
           </div>
 
@@ -52,59 +52,22 @@
             <h2>Current volunteer opportunities</h2>
             <p class="light-text-fade">Live examples from grassroots Birmingham causes and LoveBrum initiatives</p>
 
-            <div id="opportunities-container" class="cards-container">
-              <article class="opportunity-card" data-opportunity-id="1">
-                <p class="opportunity-title">TABOR LIVING</p>
-                <h3 class="opportunity-heading">Accommodation & crisis support volunteer</h3>
+            <div id="opportunities-container" class="cards-container"></div>
+
+            <template id="opportunity-template">
+              <article class="opportunity-card">
+                <p class="opportunity-title"></p>
+                <h3 class="opportunity-heading"></h3>
 
                 <div class="opportunity-details">
-                  <p>
-                    <span class="bold-text">Focus area:</span>
-                    &nbsp;People in crisis
-                  </p>
-
-                  <p>
-                    <span class="bold-text">Location:</span>
-                    &nbsp;Bristol Street, B5 7BE
-                  </p>
-
-                  <p>
-                    <span class="bold-text">Commitment:</span>
-                    &nbsp;2-3 hours a week, flexible
-                  </p>
+                  <p><span class="bold-text">Focus area:</span> <span class="cause"></span></p>
+                  <p><span class="bold-text">Location:</span> <span class="location"></span></p>
+                  <p><span class="bold-text">Commitment:</span> <span class="commitment"></span></p>
                 </div>
 
-                <a href="/opportunities.html?role=roles_tabor" class="link link-primary opportunity-link">
-                  Sign in to apply
-                </a>
+                <a class="link link-primary opportunity-link">Sign in to apply</a>
               </article>
-
-              <article class="opportunity-card" data-opportunity-id="2">
-                <p class="opportunity-title">BIRMINGHAM SAYS NO</p>
-                <h3 class="opportunity-heading">Website & youth outreach digital volunteer</h3>
-
-                <div class="opportunity-details">
-                  <p>
-                    <span class="bold-text">Focus area:</span>
-                    &nbsp;Serious crime
-                  </p>
-
-                  <p>
-                    <span class="bold-text">Location:</span>
-                    &nbsp;Remote
-                  </p>
-
-                  <p>
-                    <span class="bold-text">Commitment:</span>
-                    &nbsp;Flexible
-                  </p>
-                </div>
-
-                <a href="/opportunities.html?role=roles_bsn" class="link link-primary opportunity-link">
-                  Sign in to apply
-                </a>
-              </article>
-            </div>
+            </template>
           </div>
         </section>
 
@@ -140,7 +103,7 @@
         <section class="home-section">
           <div class="container-left">
             <div class="home-box">
-              <h2>What is LoveBrum Volunteer Hub?</h2>
+              <h2>What is the LoveBrum Volunteer Hub?</h2>
               <p class="bold-text">Your skills could make someone’s world of difference.</p>
 
               <p>
@@ -161,18 +124,18 @@
 
         <section class="home-section">
           <div class="home-container">
-            <h2 class="centerd-text">How the Volunteer Hub works</h2>
+            <h2 class="centerd-text">How does it work?</h2>
             <p class="centerd-text">Get involved in just a few simple steps</p>
 
             <div class="cards-container" style="margin-top: 3.5rem;">
               <a
-                href="/"
+                href="/registration.html"
                 class="step-card"
               >
                 <span class="step-number">1</span>
 
                 <div class="step-icon-circle">
-                  <img src="/assets/Icons/step-1-sign-up.svg" alt="Sign up">
+                  <img src="/assets/Icons/step-1-sign-up.svg" alt="">
                 </div>
 
                 <span class="step-title">Sign up</span>
@@ -187,7 +150,7 @@
                 <span class="step-number">2</span>
 
                 <div class="step-icon-circle">
-                  <img src="/assets/Icons/step-2-browse.svg" alt="Browse opportunities">
+                  <img src="/assets/Icons/step-2-browse.svg" alt="">
                 </div>
 
                 <span class="step-title">Browse</span>
@@ -196,13 +159,13 @@
               </a>
 
               <a
-                href="/opportunities.html"
+                href="/opportunities.html#details"
                 class="step-card"
               >
                 <span class="step-number">3</span>
 
                 <div class="step-icon-circle">
-                  <img src="/assets/Icons/step-3-get-involved.svg" alt="Get involved">
+                  <img src="/assets/Icons/step-3-get-involved.svg" alt="">
                 </div>
 
                 <span class="step-title">Get involved</span>
@@ -211,13 +174,13 @@
               </a>
 
               <a
-                href="/"
+                href="/profile.html#hours"
                 class="step-card"
               >
                 <span class="step-number">4</span>
 
                 <div class="step-icon-circle">
-                  <img src="/assets/Icons/step-4-track-hours.svg" alt="Track hours">
+                  <img src="/assets/Icons/step-4-track-hours.svg" alt="">
                 </div>
 
                 <span class="step-title">Track my hours</span>

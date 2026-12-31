@@ -58,6 +58,16 @@ function write(key, value) {
   }
 }
 
+function set_status(key, id, status, missing_message) {
+  const records = read(key);
+  const record = records.find(item => item.id === id);
+  if (!record) return { ok: false, error: missing_message };
+
+  record.status = status;
+  write(key, records);
+  return { ok: true };
+}
+
 // localStorage cannot save related collections in a single transaction.
 function write_collections(collections) {
   const saved = [];
@@ -159,40 +169,38 @@ export function create_account(user, profile = {}) {
   return { ok: true, user_id };
 }
 
-export function update_account(user_id, changes) {
+export function update_profile(user_id, changes, account = {}) {
   const users = read("users");
-  const user = users.find(account => account.id === user_id);
+  const user = users.find(record => record.id === user_id);
   if (!user) return { ok: false, error: "Account not found" };
+  if (user.type === "business") return update_business(user_id, changes);
 
-  const name = (changes.name ?? user.name).trim();
-  const email = normalize_email(changes.email ?? user.email);
+  const name = (account.name ?? user.name).trim();
+  const email = normalize_email(account.email ?? user.email);
   if (!name || !email) return { ok: false, error: "Name and email are required" };
 
-  if (users.some(account => account.id !== user_id && account.email === email)) {
+  if (users.some(existing => existing.id !== user_id && existing.email === email)) {
     return { ok: false, error: "This email is already registered" };
   }
 
-  user.name = name;
-  user.email = email;
-  write("users", users);
-  return { ok: true };
-}
-
-export function update_profile(user_id, changes) {
-  const user = get_user(user_id);
-  const key = user && PROFILE_KEY[user.type];
+  const key = PROFILE_KEY[user.type];
   if (!key) return { ok: false, error: "This account has no profile" };
-  if (user.type === "business") return update_business(user_id, changes);
 
   const profiles = read(key);
-  const index = profiles.findIndex(profile => profile.userId === user_id);
-  if (index === -1) return { ok: false, error: "Profile not found" };
+  const profile = profiles.find(record => record.userId === user_id);
+  if (!profile) return { ok: false, error: "Profile not found" };
 
-  profiles[index] = { ...profiles[index], ...changes, userId: user_id };
+  Object.assign(profile, changes, { userId: user_id });
   if (user.type === "volunteer" && "employer" in changes) {
-    profiles[index].employerId = find_employer_id(changes.employer);
+    profile.employerId = find_employer_id(changes.employer);
   }
-  write(key, profiles);
+
+  if (user.name === name && user.email === email) {
+    write(key, profiles);
+  } else {
+    Object.assign(user, { name, email });
+    write_collections({ [key]: profiles, users });
+  }
 
   return { ok: true };
 }
@@ -201,12 +209,15 @@ export function get_user(user_id) {
   return read("users").find(user => user.id === user_id) ?? null;
 }
 
-export function get_profile(user_id) {
-  const user = get_user(user_id);
-  const key = user && PROFILE_KEY[user.type];
-  if (!key) return null;
+export function get_profile(user_id, expected_type) {
+  const type = get_user(user_id)?.type;
+  const key = PROFILE_KEY[type];
+  if (!key || (expected_type && type !== expected_type)) return null;
 
-  return read(key).find(profile => profile.userId === user_id) ?? null;
+  const profile = read(key).find(profile => profile.userId === user_id);
+  // Older demo records predate the required address field.
+  if (profile && user_id === "users_bob") profile.address ||= DEMO_ADDRESS;
+  return profile ?? null;
 }
 
 export function get_businesses() {
@@ -272,13 +283,9 @@ export function update_business(user_id, { name, ...changes }) {
   return { ok: true };
 }
 
-export function get_session() {
-  return read("session", null);
-}
-
 export function get_current_user() {
   try {
-    const session = get_session();
+    const session = read("session", null);
     return session ? get_user(session.userId) : null;
   } catch (error) {
     // Do not keep showing a profile if its session can no longer be checked.
@@ -332,7 +339,10 @@ export function get_open_roles() {
 }
 
 export function can_view_role(role, profile) {
-  return role?.status === "open" && (profile?.age >= 18 || role.under18 === true);
+  if (!role || !profile) return false;
+  const suitable = profile.age >= 18 || role.under18 === true;
+  if (!suitable) return false;
+  return role.status === "open" || (role.status === "closed" && has_applied(role.id, profile.userId));
 }
 
 export function get_featured_roles(limit = 2) {
@@ -346,12 +356,16 @@ export function get_role_with_charity(role_id) {
   const role = get_role(role_id);
   if (!role) return null;
 
-  return { ...role, charity: get_profile(role.charityId) };
+  return { ...EXAMPLE_DETAILS[role.id], ...role, charity: get_profile(role.charityId) };
 }
 
 /** Include closed roles so their applications and hours remain accessible. */
 export function get_roles_by_charity(charity_id) {
   return read("roles").filter(role => role.charityId === charity_id);
+}
+
+function get_charity_role_ids(charity_id) {
+  return new Set(get_roles_by_charity(charity_id).map(role => role.id));
 }
 
 export function add_role(charity_id, role) {
@@ -381,23 +395,13 @@ export function add_role(charity_id, role) {
 }
 
 export function close_role(role_id) {
-  const roles = read("roles");
-  const role = roles.find(role => role.id === role_id);
-  if (!role) return { ok: false, error: "Role not found" };
-
-  role.status = "closed";
-  write("roles", roles);
-  return { ok: true };
+  return set_status("roles", role_id, "closed", "Role not found");
 }
 
-function includes_application(applications, role_id, volunteer_id) {
+export function has_applied(role_id, volunteer_id, applications = get_all_applications()) {
   return applications.some(application =>
     application.roleId === role_id && application.volunteerId === volunteer_id
   );
-}
-
-export function has_applied(role_id, volunteer_id) {
-  return includes_application(read("applications"), role_id, volunteer_id);
 }
 
 export function get_all_applications() {
@@ -413,16 +417,16 @@ export function get_applications_for_volunteer(volunteer_id) {
 }
 
 export function apply_to_role(role_id, volunteer_id) {
-  if (get_user(volunteer_id)?.type !== "volunteer") {
-    return { ok: false, error: "A volunteer account is required to apply" };
-  }
+  const volunteer = get_profile(volunteer_id, "volunteer");
+  if (!volunteer) return { ok: false, error: "A volunteer account is required to apply" };
 
-  const applications = read("applications");
-  if (includes_application(applications, role_id, volunteer_id)) {
+  const applications = get_all_applications();
+  if (has_applied(role_id, volunteer_id, applications)) {
     return { ok: false, error: "You have already applied" };
   }
 
-  if (!can_view_role(get_role(role_id), get_profile(volunteer_id))) {
+  const role = get_role(role_id);
+  if (role?.status !== "open" || !can_view_role(role, volunteer)) {
     return { ok: false, error: "This role is no longer available to you." };
   }
 
@@ -444,13 +448,7 @@ export function set_application_status(application_id, status) {
     return { ok: false, error: "Invalid application status" };
   }
 
-  const applications = read("applications");
-  const application = applications.find(record => record.id === application_id);
-  if (!application) return { ok: false, error: "Application not found" };
-
-  application.status = status;
-  write("applications", applications);
-  return { ok: true };
+  return set_status("applications", application_id, status, "Application not found");
 }
 
 /** A conversation can start before the volunteer applies for the role. */
@@ -461,8 +459,7 @@ export function get_messages(role_id, volunteer_id) {
 }
 
 export function get_messages_for_charity(charity_id) {
-  const roles = get_roles_by_charity(charity_id);
-  const role_ids = new Set(roles.map(role => role.id));
+  const role_ids = get_charity_role_ids(charity_id);
   return get_all_messages().filter(message => role_ids.has(message.roleId));
 }
 
@@ -472,17 +469,21 @@ export function send_message(role_id, volunteer_id, sender_id, text) {
 
   const role = get_role(role_id);
   if (!role) return { ok: false, error: "Role not found" };
-  if (get_user(volunteer_id)?.type !== "volunteer") {
-    return { ok: false, error: "Volunteer not found" };
-  }
+  const volunteer = get_profile(volunteer_id, "volunteer");
+  if (!volunteer) return { ok: false, error: "Volunteer not found" };
   if (sender_id !== volunteer_id && sender_id !== role.charityId) {
     return { ok: false, error: "The sender is not part of this conversation" };
   }
-  if (sender_id === volunteer_id && !can_view_role(role, get_profile(volunteer_id))) {
+  if (!can_view_role(role, volunteer)) {
     return { ok: false, error: "This role is no longer available to you." };
   }
 
   const messages = read("messages");
+  if (sender_id === role.charityId && !has_applied(role_id, volunteer_id)) {
+    const contacted = messages.some(entry => entry.roleId === role_id && entry.senderId === volunteer_id);
+    if (!contacted) return { ok: false, error: "The volunteer must make first contact." };
+  }
+
   messages.push({
     id: generate_new_id("messages"),
     roleId: role_id,
@@ -502,15 +503,12 @@ function get_hours_for_applications(applications) {
 }
 
 export function get_hours_for_volunteer(volunteer_id) {
-  const applications = get_applications_for_volunteer(volunteer_id);
-  return get_hours_for_applications(applications);
+  return get_hours_for_applications(get_applications_for_volunteer(volunteer_id));
 }
 
 export function get_hours_for_charity(charity_id) {
-  const roles = get_roles_by_charity(charity_id);
-  const role_ids = new Set(roles.map(role => role.id));
-  const applications = read("applications").filter(application => role_ids.has(application.roleId));
-
+  const role_ids = get_charity_role_ids(charity_id);
+  const applications = get_all_applications().filter(application => role_ids.has(application.roleId));
   return get_hours_for_applications(applications);
 }
 
@@ -518,6 +516,11 @@ export function sum_hours(entries, status = "approved") {
   return entries
     .filter(entry => entry.status === status)
     .reduce((total, entry) => total + entry.hours, 0);
+}
+
+export function local_date() {
+  const today = new Date();
+  return new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
 export function log_hours(application_id, date, hours, note = "") {
@@ -532,10 +535,14 @@ export function log_hours(application_id, date, hours, note = "") {
   if (Number.isNaN(shift_date.getTime()) || shift_date.toISOString().slice(0, 10) !== date) {
     return { ok: false, error: "Enter a valid date in YYYY-MM-DD format" };
   }
+  if (date > local_date()) return { ok: false, error: "You can only log hours you have completed." };
 
-  const applications = read("applications");
-  if (!applications.some(application => application.id === application_id)) {
-    return { ok: false, error: "You can only log hours against a role you applied for" };
+  const application = get_all_applications().find(record => record.id === application_id);
+  if (application?.status !== "accepted") {
+    return { ok: false, error: "You can log hours once the charity accepts your application." };
+  }
+  if (!can_view_role(get_role(application.roleId), get_profile(application.volunteerId))) {
+    return { ok: false, error: "This role is no longer available to you." };
   }
 
   const entries = read("hours");
@@ -554,13 +561,7 @@ export function log_hours(application_id, date, hours, note = "") {
 }
 
 export function approve_hours(hours_id) {
-  const entries = read("hours");
-  const entry = entries.find(record => record.id === hours_id);
-  if (!entry) return { ok: false, error: "Hours entry not found" };
-
-  entry.status = "approved";
-  write("hours", entries);
-  return { ok: true };
+  return set_status("hours", hours_id, "approved", "Hours entry not found");
 }
 
 /** Include claimed items so donors can see which charity claimed them. */
@@ -658,21 +659,14 @@ export function increment_site_views() {
 
 export function get_admin_stats() {
   const users = read("users");
-  const hours = read("hours");
-  const applications = get_all_applications();
 
   return {
     volunteers: users.filter(user => user.type === "volunteer").length,
     charities: users.filter(user => user.type === "charity").length,
-    businesses: users.filter(user => user.type === "business").length,
-    open_roles: read("roles").filter(role => role.status === "open").length,
-    applications: applications.length,
-    matches: applications.filter(application => application.status === "accepted").length,
-    manual_requests: get_manual_requests().length,
+    matches: get_all_applications().filter(application => application.status === "accepted").length,
+    approved_hours: sum_hours(read("hours")),
     site_views: get_site_views() ?? 0,
-    messages: read("messages").length,
-    approved_hours: sum_hours(hours),
-    pending_hours: sum_hours(hours, "pending")
+    messages: read("messages").length
   };
 }
 
@@ -680,6 +674,8 @@ export function get_admin_stats() {
 export function get_all_messages() {
   return read("messages").sort((a, b) => b.sentAt.localeCompare(a.sentAt));
 }
+
+const DEMO_ADDRESS = "Example House, Edgbaston, B15 2TT";
 
 function create_seed_data() {
     return {
@@ -693,7 +689,7 @@ function create_seed_data() {
 
         volunteers: [
             {
-                userId: "users_bob", age: 26, area: "Edgbaston", remote: true,
+                userId: "users_bob", age: 26, area: "Edgbaston", remote: true, address: DEMO_ADDRESS,
                 skills: ["Web development", "Social media", "Befriending and support"],
                 causes: ["Serious Crime", "People in Crisis"],
                 window: "Weekday evenings", time: "1-3 hours a week",

@@ -2,7 +2,7 @@ import save from "../../components/save.js";
 import setup_tabs from "../../components/tabs.js";
 import { setup_goods } from "../../components/goods.js";
 import throw_page_error from "../../core/error_handler.js";
-import { get_current_user, get_profile, get_goods, add_manual_request } from "../../services/storage.js";
+import { get_current_user, get_profile, get_goods, add_manual_request, get_role_with_charity } from "../../services/storage.js";
 import { get_opportunities } from "./matching.js";
 import { setup_details } from "./role.js";
 
@@ -48,6 +48,22 @@ function setup_filters(roles, render, volunteer) {
     });
 }
 
+// Only existing applicants can return to a closed role and its conversation.
+function show_closed_application(page, user, role_id, show_role) {
+    const role = get_role_with_charity(role_id);
+    if (role?.status !== "closed") return false;
+
+    const [application] = get_opportunities(user, [role]);
+    if (!application) return false;
+
+    page.classList.add("viewing", "previous");
+    page.querySelector("h1").textContent = "Your application";
+    page.querySelector('[data-account="volunteer"]').textContent = "This role is closed to new applications.";
+    document.getElementById("back").addEventListener("click", () => window.location.assign("/opportunities.html"));
+    show_role(application);
+    return true;
+}
+
 function setup_results(page, roles, user, role_id) {
     const list = document.getElementById("roles");
     const template = document.getElementById("role-card");
@@ -56,6 +72,10 @@ function setup_results(page, roles, user, role_id) {
     const volunteer = user.type === "volunteer";
     if (!volunteer) list.setAttribute("aria-label", "Open opportunities, newest first");
     let selected;
+
+    if (volunteer && role_id && !roles.some(role => role.id === role_id)) {
+        if (show_closed_application(page, user, role_id, show_role)) return;
+    }
 
     function select(card, role) {
         selected?.setAttribute("aria-pressed", "false");
@@ -143,6 +163,7 @@ export default function main() {
     if (!user) {
         const next = new URL("/registration.html?next=opportunities", window.location.origin);
         if (role_id) next.searchParams.set("role", role_id);
+        if (window.location.hash === "#details") next.hash = "#details";
         return window.location.replace(next);
     }
     const page = document.getElementById("opportunities");
@@ -164,8 +185,15 @@ export default function main() {
         throw_page_error(FILENAME, main.name, "Unknown account type");
     }
 
-    setup_results(page, get_opportunities(user), user, role_id);
+    const roles = get_opportunities(user);
+    setup_results(page, roles, user, role_id);
     page.hidden = false;
+
+    if (roles.length && window.location.hash === "#details") {
+        page.classList.add("viewing");
+        document.getElementById("role-title").focus({ preventScroll: true });
+        document.getElementById("details").scrollIntoView({ behavior: "instant" });
+    }
 
     function check_session(event) {
         // Age, role visibility and logo permission can change in another tab.

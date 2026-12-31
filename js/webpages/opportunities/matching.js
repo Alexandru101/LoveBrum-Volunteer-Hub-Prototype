@@ -22,14 +22,14 @@ function public_location(role) {
     return role.address || role.area;
 }
 
-export function get_opportunities(user) {
-    const volunteer = user.type === "volunteer";
+export function get_opportunities(user, roles = get_open_roles()) {
+    const volunteer = user?.type === "volunteer";
     const profile = volunteer ? get_profile(user.id) : null;
     if (volunteer && !profile) throw_page_error(FILENAME, get_opportunities.name, "Missing volunteer profile");
 
     const opportunities = [];
 
-    for (const role of get_open_roles()) {
+    for (const role of roles) {
         if (volunteer && !can_view_role(role, profile)) continue;
         const charity = get_profile(role.charityId);
         if (!charity) continue;

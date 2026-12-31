@@ -1,8 +1,8 @@
-import throw_page_error, { report_page_error } from "../../core/error_handler.js";
+import { report_page_error } from "../../core/error_handler.js";
+import { setup_address } from "../../components/address.js";
 import { create_account, get_user, login } from "../../services/storage.js";
 
 const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
-const UK_POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i;
 
 const DEMO_USERS = {
     volunteer: "users_bob",
@@ -46,31 +46,11 @@ function build_profile(data) {
         : { ...organisation, employees: 0, interests: "" };
 }
 
-async function check_postcode(postcode, signal) {
-    const code = postcode.replace(/\s/g, "").toUpperCase();
-    const response = await fetch(`https://api.postcodes.io/postcodes/${code}`, {
-        signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]),
-        referrerPolicy: "no-referrer"
-    });
-
-    if (response.status === 404) return false;
-    if (!response.ok) {
-        throw_page_error(FILENAME, check_postcode.name, `Postcode lookup failed (HTTP ${response.status})`);
-    }
-
-    const data = await response.json().catch(() => null);
-    if (typeof data?.result?.postcode !== "string") {
-        throw_page_error(FILENAME, check_postcode.name, "Invalid postcode response");
-    }
-    return data.result.postcode.replace(/\s/g, "") === code;
-}
-
 function setup_signup_form() {
     const form = document.querySelector(".signup");
     const fields = form.elements;
     const message = document.getElementById("signup-message");
-    const submit = form.querySelector('[type="submit"]');
-    let lookup;
+    const check_address = setup_address(form, text => show_message(message, text));
 
     function update_fields() {
         const volunteer = fields.participation.value === "volunteer";
@@ -87,35 +67,13 @@ function setup_signup_form() {
 
     async function signup(event) {
         event.preventDefault();
-        if (lookup) return;
 
         const data = Object.fromEntries(new FormData(form));
         const { participation: type, name, email, password } = data;
         const profile = build_profile(data);
 
         if (type === "volunteer") {
-            const postcode = profile.address.match(UK_POSTCODE)?.[0];
-            if (!postcode) return show_message(message, "Include a UK postcode in your address, for example B11 2BF.");
-            if (!/\p{L}/u.test(profile.address.replace(postcode, ""))) {
-                return show_message(message, "Include your street or building name with your postcode.");
-            }
-
-            lookup = new AbortController();
-            submit.disabled = true;
-            show_message(message, "Checking your postcode…");
-            try {
-                const valid = await check_postcode(postcode, lookup.signal);
-                if (lookup.signal.aborted) return;
-                if (!valid) return show_message(message, "Postcode not found. Check it and try again.");
-            } catch (error) {
-                if (lookup.signal.aborted) return;
-                report_page_error(FILENAME, check_postcode.name, "Postcode lookup failed", error);
-                show_message(message, "We couldn't check your postcode. Please try again.");
-                return;
-            } finally {
-                lookup = null;
-                submit.disabled = false;
-            }
+            if (!await check_address(profile.address)) return;
         } else if (!profile.org) {
             return show_message(message, "Enter your organisation name.");
         }
@@ -144,11 +102,7 @@ function setup_signup_form() {
     }, true);
 
     form.querySelector(".radio-group").addEventListener("change", update_fields);
-    form.addEventListener("input", () => {
-        lookup?.abort();
-        message.hidden = true;
-    });
-    document.addEventListener("signed-in", () => lookup?.abort());
+    form.addEventListener("input", () => { message.hidden = true; });
     form.addEventListener("submit", signup);
 };
 
@@ -194,16 +148,24 @@ function setup_demo_accounts() {
 };
 
 export default function main() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("type") === "charity") {
+        document.querySelector(".signup").elements.participation.value = "charity";
+    }
+
     setup_signup_form();
     setup_login_form();
     setup_demo_accounts();
 
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("next") === "opportunities") {
-        document.addEventListener("signed-in", () => {
+    document.addEventListener("signed-in", () => {
+        const next = params.get("next");
+        if (next === "opportunities") {
             const page = new URL("/opportunities.html", window.location.origin);
             if (params.has("role")) page.searchParams.set("role", params.get("role"));
+            if (window.location.hash === "#details") page.hash = "#details";
             window.location.replace(page);
-        });
-    }
+        } else {
+            window.location.replace(next === "hours" ? "/profile.html#hours" : "/profile.html");
+        }
+    });
 };

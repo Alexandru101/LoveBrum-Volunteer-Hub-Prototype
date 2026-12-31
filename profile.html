@@ -92,10 +92,12 @@
                                     name="address"
                                     autocomplete="street-address"
                                     rows="2"
+                                    minlength="10"
                                     maxlength="250"
                                     placeholder="Include your UK postcode"
                                     required
                                 ></textarea>
+                                <small>Only your postcode is sent to Postcodes.io when you change your address.</small>
                             </label>
 
                             <label>
@@ -191,7 +193,12 @@
                             <label>
                                 Employer <small>Optional</small>
                                 <input name="employer" autocomplete="organization">
-                                <small>Your employer can see your name, skills and all your recorded hours. LoveBrum admins can share your hours with them.</small>
+                            </label>
+                            <small class="wide">Your employer can see your name, skills and all your recorded hours. LoveBrum admins can share your hours with them.</small>
+
+                            <label class="wide">
+                                Other qualifications <small>Optional, self-reported</small>
+                                <input name="qualifications" maxlength="200" placeholder="e.g. Emergency first aid">
                             </label>
                         </div>
                     </section>
@@ -269,6 +276,19 @@
                                 <button type="submit" class="link link-primary">Submit hours for approval</button>
                             </div>
                         </form>
+                    </section>
+
+                    <section id="applications" hidden>
+                        <h2>My applications</h2>
+                        <template id="application-template">
+                            <div class="card">
+                                <div>
+                                    <a></a>
+                                    <p></p>
+                                </div>
+                                <span class="badge"></span>
+                            </div>
+                        </template>
                     </section>
 
                     <h2 id="record-title">Hours record</h2>
@@ -359,7 +379,7 @@
                                 <p class="experience"></p>
                             </div>
                             <div>
-                                <small>DBS status (self-reported)</small>
+                                <small>Checks and qualifications (self-reported)</small>
                                 <p class="dbs"></p>
                             </div>
                             <button type="button" class="link link-primary">Message</button>
@@ -581,15 +601,26 @@
                             </div>
 
                             <div class="card fields">
-                                <h3 class="wide">Logo and display permission</h3>
+                                <h3 class="wide">Logo and charity photo</h3>
+                                <p class="wide">Choose a PNG or JPG up to 200 KB for each image.</p>
                                 <label class="wide">
-                                    Organisation logo <small>PNG or JPG, up to 200 KB</small>
+                                    Organisation logo
                                     <input type="file" name="logo" accept="image/png,image/jpeg">
                                 </label>
-                                <img id="charity-logo" alt="Organisation logo preview" hidden>
+                                <img id="charity-logo" class="wide" alt="Organisation logo preview" hidden>
+                                <label class="wide">
+                                    Charity photo
+                                    <input type="file" name="photo" accept="image/png,image/jpeg">
+                                </label>
+                                <img id="charity-photo" class="wide" alt="" hidden>
+                                <label class="wide" hidden>
+                                    Photo description *
+                                    <input name="photoDescription" maxlength="200" pattern=".*\S.*"
+                                        placeholder="Describe the photo for people using a screen reader" disabled required>
+                                </label>
                                 <label class="check wide">
                                     <input type="checkbox" name="consent">
-                                    We give LoveBrum permission to display our logo and photos.
+                                    We give LoveBrum permission to display our logo and photo and confirm that anyone pictured has agreed.
                                 </label>
                             </div>
 

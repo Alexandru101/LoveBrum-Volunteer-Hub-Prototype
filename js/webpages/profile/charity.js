@@ -1,9 +1,10 @@
 import { report_page_error } from "../../core/error_handler.js";
 import {
-    get_profile, get_user, update_account, update_profile, get_roles_by_charity,
+    get_profile, get_user, update_profile, get_roles_by_charity,
     get_applications_for_role, set_application_status, add_role, close_role
 } from "../../services/storage.js";
 import { setup_fields } from "../../components/fields.js";
+import { show_charity_images } from "../../components/charity_images.js";
 import save from "../../components/save.js";
 
 const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
@@ -19,7 +20,7 @@ function render_applicant(application, open_conversation) {
     email.textContent = volunteer.email;
     email.href = "mailto:" + volunteer.email;
     row.querySelector(".experience").textContent = profile.skills.join(", ") || "None listed";
-    row.querySelector(".dbs").textContent = profile.dbs;
+    row.querySelector(".dbs").textContent = [profile.dbs, profile.qualifications].filter(Boolean).join(" · ");
     row.querySelector("button").addEventListener("click", () => {
         open_conversation(application.roleId, volunteer.id);
     });
@@ -60,12 +61,15 @@ function setup_roles(user_id, open_conversation) {
     });
 
     function render_roles() {
-        const roles = get_roles_by_charity(user_id).filter(role => role.status === "open");
-        list.textContent = roles.length ? "" : "You have no live roles. Choose Post a new role to get started.";
+        list.replaceChildren();
+        for (const role of get_roles_by_charity(user_id).reverse()) {
+            const applications = get_applications_for_role(role.id);
+            const closed = role.status === "closed";
+            if (closed && !applications.some(application => application.status === "pending")) continue;
 
-        for (const role of roles.reverse()) {
             const card = template.content.firstElementChild.cloneNode(true);
-            card.querySelector("h3").textContent = role.title;
+            card.querySelector("h3").textContent = role.title + (closed ? " (closed)" : "");
+            card.querySelector("button").hidden = closed;
             card.querySelector(".focus").textContent = role.cause;
             const location = role.generalOnly ? role.area : role.address || role.area;
             card.querySelector(".location").textContent = role.remote ? "Remote" : location;
@@ -78,7 +82,6 @@ function setup_roles(user_id, open_conversation) {
                 dialog.showModal();
             });
 
-            const applications = get_applications_for_role(role.id);
             const applicants = card.querySelector(".applicants");
             card.querySelector("h4 .badge").textContent = applications.length;
             if (!applications.length) {
@@ -90,6 +93,7 @@ function setup_roles(user_id, open_conversation) {
             }
             list.append(card);
         }
+        if (!list.childElementCount) list.textContent = "You have no live roles. Choose Post a new role to get started.";
     }
 
     render_roles();
@@ -149,12 +153,22 @@ function setup_post_role(user_id, role_published) {
     });
 }
 
+function read_image(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(reader.error);
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+    });
+}
+
 function setup_organisation(user) {
     const profile = get_profile(user.id);
     const form = document.getElementById("charity-profile");
     const fields = form.elements;
     const message = form.querySelector('[role="status"]');
     const logo = document.getElementById("charity-logo");
+    const photo = document.getElementById("charity-photo");
     const heading = document.querySelector(".welcome h1");
     heading.textContent = profile.org;
     setup_fields(form);
@@ -162,16 +176,24 @@ function setup_organisation(user) {
     for (const key of ["org", "area", "contact", "mission"]) fields[key].value = profile[key];
     fields.consent.checked = profile.consent;
 
-    function show_logo() {
-        logo.hidden = !profile.logo || !profile.consent;
-        if (!logo.hidden) logo.src = profile.logo;
+    function update_description() {
+        const visible = fields.consent.checked && (fields.photo.files.length || profile.photo);
+        fields.photoDescription.disabled = !visible;
+        fields.photoDescription.closest("label").hidden = !visible;
     }
 
-    show_logo();
+    fields.photoDescription.value = profile.photoDescription || "";
+    fields.photo.addEventListener("change", () => {
+        fields.photoDescription.value = fields.photo.files.length ? "" : profile.photoDescription || "";
+        update_description();
+    });
+    fields.consent.addEventListener("change", update_description);
+    update_description();
+    show_charity_images(profile, logo, photo);
+
     form.addEventListener("input", () => { message.textContent = ""; });
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const file = fields.logo.files[0];
         const name = fields.namedItem("name").value.trim();
         const changes = {
             org: fields.org.value.trim(),
@@ -181,36 +203,40 @@ function setup_organisation(user) {
             consent: fields.consent.checked
         };
 
-        function save_profile() {
-            if (!save(() => update_account(user.id, { name }), message)) return;
-            if (!save(() => update_profile(user.id, changes), message)) return;
-            Object.assign(profile, changes);
-            heading.textContent = profile.org;
-            fields.logo.value = "";
-            show_logo();
-            message.textContent = "Charity profile saved.";
-        }
-
-        if (!file) return save_profile();
-        if (!changes.consent) {
-            message.textContent = "Give permission to display your logo or remove the selected file.";
+        const uploads = [fields.logo, fields.photo].filter(field => field.files.length);
+        if (uploads.length && !changes.consent) {
+            message.textContent = "Give permission to display your images or remove the selected files.";
             return;
         }
-        if (!["image/png", "image/jpeg"].includes(file.type) || !file.size || file.size > 200 * 1024) {
-            message.textContent = "Choose a PNG or JPG up to 200 KB.";
+        if (!fields.photoDescription.disabled) changes.photoDescription = fields.photoDescription.value.trim();
+
+        try {
+            form.inert = true;
+            for (const field of uploads) {
+                const file = field.files[0];
+                if (!["image/png", "image/jpeg"].includes(file.type) || !file.size || file.size > 200 * 1024) {
+                    message.textContent = "Choose a PNG or JPG up to 200 KB for each image.";
+                    return;
+                }
+                const image = new Image();
+                image.src = await read_image(file);
+                await image.decode();
+                changes[field.name] = image.src;
+            }
+        } catch (error) {
+            report_page_error(FILENAME, setup_organisation.name, "Could not read the charity image", error);
+            message.textContent = "Could not read the image. Try another file.";
             return;
+        } finally {
+            form.inert = false;
         }
 
-        const reader = new FileReader();
-        reader.onload = () => {
-            changes.logo = reader.result;
-            save_profile();
-        };
-        reader.onerror = () => {
-            report_page_error(FILENAME, setup_organisation.name, "Could not read the logo", reader.error);
-            message.textContent = "Could not read the logo. Try another image.";
-        };
-        reader.readAsDataURL(file);
+        if (!save(() => update_profile(user.id, changes, { name }), message)) return;
+        Object.assign(profile, changes);
+        heading.textContent = profile.org;
+        for (const field of uploads) field.value = "";
+        show_charity_images(profile, logo, photo);
+        message.textContent = "Charity profile saved.";
     });
 }
 
