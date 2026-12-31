@@ -17,10 +17,16 @@
         <main id="opportunities" class="container" hidden>
             <header class="welcome">
                 <h1>Opportunities matched for you</h1>
-                <p>
+                <p data-account="volunteer">
                     We match roles to your skills, interests, location and availability.
                     <a href="/profile.html#volunteering-preferences">Edit preferences</a>
                 </p>
+                <p data-account="charity" hidden>
+                    Browse volunteer roles or claim donated goods for your charity.
+                    <a href="/profile.html#post-role">Post a new role</a>
+                </p>
+                <p data-account="business" hidden>Find roles for your team or offer spare items to local charities.</p>
+                <p data-account="admin" hidden>Review open volunteer roles and donations across the city.</p>
                 <div class="heart" aria-hidden="true">
                     <svg viewBox="0 0 90 74" width="90" height="74">
                         <path fill="currentColor" d="M45 74 9 40C-16 14 15-16 45 12 75-16 106 14 81 40Z"/>
@@ -28,149 +34,159 @@
                 </div>
             </header>
 
-            <p id="unavailable" role="status" hidden>That role is unavailable. You can browse the other opportunities below.</p>
-            <div id="filters">
-                <strong id="count" role="status"></strong>
-                <label>
-                    <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#charity"/></svg>
-                    <select id="focus" aria-label="Focus area">
-                        <option value="">All focus areas</option>
-                    </select>
-                </label>
-                <label>
-                    <svg aria-hidden="true"><use href="/assets/Icons/opportunities.svg#location"/></svg>
-                    <select id="location" aria-label="Location">
-                        <option value="">All locations</option>
-                    </select>
-                </label>
-                <label>
-                    <svg aria-hidden="true"><use href="/assets/Icons/opportunities.svg#calendar"/></svg>
-                    <select id="schedule" aria-label="Schedule">
-                        <option value="">Any schedule</option>
-                    </select>
-                </label>
+            <div class="tabs" hidden>
+                <button type="button" aria-controls="browse" aria-pressed="true">Volunteer roles</button>
+                <button type="button" aria-controls="exchange" aria-pressed="false">Surplus goods</button>
             </div>
 
-            <div id="empty" hidden>
-                <div>
-                    <h2>No roles match these filters</h2>
-                    <p>Try a different filter or ask LoveBrum to help you find a role.</p>
+            <div id="browse">
+                <p id="unavailable" role="status" hidden>That role is unavailable. You can browse the other opportunities below.</p>
+                <div id="filters">
+                    <strong id="count" role="status"></strong>
+                    <label>
+                        <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#charity"/></svg>
+                        <select id="focus" aria-label="Focus area">
+                            <option value="">All focus areas</option>
+                        </select>
+                    </label>
+                    <label>
+                        <svg aria-hidden="true"><use href="/assets/Icons/opportunities.svg#location"/></svg>
+                        <select id="location" aria-label="Location">
+                            <option value="">All locations</option>
+                        </select>
+                    </label>
+                    <label>
+                        <svg aria-hidden="true"><use href="/assets/Icons/opportunities.svg#calendar"/></svg>
+                        <select id="schedule" aria-label="Schedule">
+                            <option value="">Any schedule</option>
+                        </select>
+                    </label>
                 </div>
-                <button type="button" id="clear" class="link link-secondary">Clear filters</button>
-            </div>
 
-            <div id="results">
-                <div id="roles" role="group" aria-label="Opportunities sorted by best match"></div>
-                <template id="role-card">
-                    <button type="button" class="card" aria-controls="details">
-                        <span class="organisation-name"></span>
-                        <span class="score"></span>
-                        <span class="title"></span>
-                        <span class="meta">
-                            <span>
-                                <svg aria-hidden="true"><use href="/assets/Icons/opportunities.svg#location"/></svg>
-                                <span class="location"></span>
-                            </span>
-                            <span>
-                                <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#hours"/></svg>
-                                <span class="commitment"></span>
-                            </span>
-                        </span>
-                    </button>
-                </template>
-
-                <button type="button" id="back">
-                    <svg aria-hidden="true"><use href="/assets/Icons/opportunities.svg#back"/></svg>
-                    Back to opportunities
-                </button>
-
-                <article id="details" class="card" aria-labelledby="role-title">
-                    <div class="organisation-name">
-                        <img id="logo" alt="" hidden>
-                        <span id="charity"></span>
+                <div id="empty" hidden>
+                    <div>
+                        <h2>No roles match these filters</h2>
+                        <p>Try a different filter or ask LoveBrum to help you find a role.</p>
                     </div>
-                    <h2 id="role-title" tabindex="-1"></h2>
-                    <p id="mission"></p>
+                    <button type="button" id="clear" class="link link-secondary">Clear filters</button>
+                </div>
 
-                    <dl class="facts">
-                        <div>
-                            <dt>
-                                <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#charity"/></svg>
-                                Focus area
-                            </dt>
-                            <dd id="cause"></dd>
+                <div id="results">
+                    <div id="roles" role="group" aria-label="Opportunities sorted by best match"></div>
+                    <template id="role-card">
+                        <button type="button" class="card" aria-controls="details">
+                            <span class="organisation-name"></span>
+                            <span class="score"></span>
+                            <span class="title"></span>
+                            <span class="meta">
+                                <span>
+                                    <svg aria-hidden="true"><use href="/assets/Icons/opportunities.svg#location"/></svg>
+                                    <span class="location"></span>
+                                </span>
+                                <span>
+                                    <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#hours"/></svg>
+                                    <span class="commitment"></span>
+                                </span>
+                            </span>
+                        </button>
+                    </template>
+
+                    <button type="button" id="back">
+                        <svg aria-hidden="true"><use href="/assets/Icons/opportunities.svg#back"/></svg>
+                        Back to opportunities
+                    </button>
+
+                    <article id="details" class="card" aria-labelledby="role-title">
+                        <div class="organisation-name">
+                            <img id="logo" alt="" hidden>
+                            <span id="charity"></span>
                         </div>
-                        <div>
-                            <dt>
-                                <svg aria-hidden="true"><use href="/assets/Icons/opportunities.svg#location"/></svg>
-                                Location
-                            </dt>
-                            <dd class="location"></dd>
-                        </div>
-                        <div>
-                            <dt>
-                                <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#hours"/></svg>
-                                Commitment
-                            </dt>
-                            <dd class="commitment"></dd>
-                        </div>
-                        <div>
-                            <dt>
-                                <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#people"/></svg>
-                                Volunteers needed
-                            </dt>
-                            <dd id="needed"></dd>
-                        </div>
-                    </dl>
+                        <h2 id="role-title" tabindex="-1"></h2>
+                        <p id="mission"></p>
 
-                    <h3 id="matches-title">How this role matches your preferences</h3>
-                    <ul id="matches" aria-labelledby="matches-title">
-                        <li data-match="skills">Skills</li>
-                        <li data-match="cause">Focus area</li>
-                        <li data-match="location">Location</li>
-                        <li data-match="availability">Availability</li>
-                    </ul>
+                        <dl class="facts">
+                            <div>
+                                <dt>
+                                    <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#charity"/></svg>
+                                    Focus area
+                                </dt>
+                                <dd id="cause"></dd>
+                            </div>
+                            <div>
+                                <dt>
+                                    <svg aria-hidden="true"><use href="/assets/Icons/opportunities.svg#location"/></svg>
+                                    Location
+                                </dt>
+                                <dd class="location"></dd>
+                            </div>
+                            <div>
+                                <dt>
+                                    <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#hours"/></svg>
+                                    Commitment
+                                </dt>
+                                <dd class="commitment"></dd>
+                            </div>
+                            <div>
+                                <dt>
+                                    <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#people"/></svg>
+                                    Volunteers needed
+                                </dt>
+                                <dd id="needed"></dd>
+                            </div>
+                        </dl>
 
-                    <h3>Role description</h3>
-                    <p id="description"></p>
-                    <h3>Key responsibilities</h3>
-                    <ul id="duties"></ul>
-                    <h3>What the charity is looking for</h3>
-                    <p id="looking-for"></p>
-                    <h3>What’s in it for you</h3>
-                    <p id="benefits"></p>
+                        <h3 id="matches-title" data-volunteer>How this role matches your preferences</h3>
+                        <ul id="matches" aria-labelledby="matches-title" data-volunteer>
+                            <li data-match="skills">Skills</li>
+                            <li data-match="cause">Focus area</li>
+                            <li data-match="location">Location</li>
+                            <li data-match="availability">Availability</li>
+                        </ul>
 
-                    <dl class="requirements">
-                        <dt>Role type</dt>
-                        <dd id="role-type"></dd>
-                        <dt>Age</dt>
-                        <dd id="age"></dd>
-                        <dt>Skills</dt>
-                        <dd id="skills"></dd>
-                        <dt>Checks</dt>
-                        <dd id="checks"></dd>
-                    </dl>
+                        <h3>Role description</h3>
+                        <p id="description"></p>
+                        <h3>Key responsibilities</h3>
+                        <ul id="duties"></ul>
+                        <h3>What the charity is looking for</h3>
+                        <p id="looking-for"></p>
+                        <h3>What’s in it for you</h3>
+                        <p id="benefits"></p>
 
-                    <button type="button" id="apply" class="link link-primary">Apply for this role</button>
-                    <p id="application" role="status"></p>
+                        <dl class="requirements">
+                            <dt>Role type</dt>
+                            <dd id="role-type"></dd>
+                            <dt>Age</dt>
+                            <dd id="age"></dd>
+                            <dt>Skills</dt>
+                            <dd id="skills"></dd>
+                            <dt>Checks</dt>
+                            <dd id="checks"></dd>
+                        </dl>
 
-                    <form id="conversation" method="post">
-                        <h3>
-                            <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#message"/></svg>
-                            <label for="message"></label>
-                        </h3>
-                        <p id="privacy">LoveBrum admins can read messages. Your contact details stay private until you apply.</p>
-                        <div id="messages" role="log" aria-label="Messages"></div>
-                        <textarea id="message" name="message" rows="2" placeholder="Write a message…"
-                            aria-describedby="privacy" required></textarea>
-                        <button type="submit" class="link link-secondary">Send message</button>
-                        <p role="status"></p>
-                        <a id="contact">Or email the charity directly</a>
-                    </form>
-                </article>
+                        <a id="manage-role" href="/profile.html#roles" hidden>Manage roles &amp; applicants</a>
+                        <button type="button" id="apply" data-volunteer class="link link-primary">Apply for this role</button>
+                        <p id="application" role="status" data-volunteer></p>
+
+                        <form id="conversation" method="post" data-volunteer>
+                            <h3>
+                                <svg aria-hidden="true"><use href="/assets/Icons/profile.svg#message"/></svg>
+                                <label for="message"></label>
+                            </h3>
+                            <p id="privacy">LoveBrum admins can read messages. Your contact details stay private until you apply.</p>
+                            <div id="messages" role="log" aria-label="Messages"></div>
+                            <textarea id="message" name="message" rows="2" placeholder="Write a message…"
+                                aria-describedby="privacy" required></textarea>
+                            <button type="submit" class="link link-secondary">Send message</button>
+                            <p role="status"></p>
+                            <a id="contact">Or email the charity directly</a>
+                        </form>
+                    </article>
+                </div>
             </div>
 
-            <div id="support">
+            <section id="exchange" class="exchange" hidden></section>
+
+            <div id="support" data-volunteer>
                 <section class="card">
                     <h2>
                         <svg aria-hidden="true"><use href="/assets/Icons/opportunities.svg#search"/></svg>

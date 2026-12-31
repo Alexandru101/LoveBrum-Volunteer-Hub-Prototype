@@ -1,4 +1,6 @@
 import save from "../../components/save.js";
+import setup_tabs from "../../components/tabs.js";
+import { setup_goods } from "../../components/goods.js";
 import throw_page_error from "../../core/error_handler.js";
 import { get_current_user, get_profile, get_goods, add_manual_request } from "../../services/storage.js";
 import { get_opportunities } from "./matching.js";
@@ -6,7 +8,7 @@ import { setup_details } from "./role.js";
 
 const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
 
-function setup_filters(roles, render) {
+function setup_filters(roles, render, volunteer) {
     const focus = document.getElementById("focus");
     const location = document.getElementById("location");
     const schedule = document.getElementById("schedule");
@@ -31,7 +33,11 @@ function setup_filters(roles, render) {
     clear.hidden = !roles.length;
     if (!roles.length) {
         document.querySelector("#empty h2").textContent = "No roles available right now";
-        document.querySelector("#empty p").textContent = "Ask LoveBrum to help you find a role below.";
+        document.querySelector("#empty p").textContent = volunteer
+            ? "Ask LoveBrum to help you find a role below."
+            : "Check back when charities have posted new roles.";
+    } else if (!volunteer) {
+        document.querySelector("#empty p").textContent = "Try a different focus area, location or schedule.";
     }
     clear.addEventListener("click", () => {
         focus.value = "";
@@ -42,11 +48,13 @@ function setup_filters(roles, render) {
     });
 }
 
-function setup_results(page, roles, user_id, role_id) {
+function setup_results(page, roles, user, role_id) {
     const list = document.getElementById("roles");
     const template = document.getElementById("role-card");
     const details = document.getElementById("details");
-    const show_role = setup_details(user_id);
+    const show_role = setup_details(user);
+    const volunteer = user.type === "volunteer";
+    if (!volunteer) list.setAttribute("aria-label", "Open opportunities, newest first");
     let selected;
 
     function select(card, role) {
@@ -71,7 +79,10 @@ function setup_results(page, roles, user_id, role_id) {
             const card = template.content.firstElementChild.cloneNode(true);
             card.querySelector(".organisation-name").textContent = role.charity.org;
             card.querySelector(".title").textContent = role.title;
-            card.querySelector(".score").textContent = role.score + "/4 match";
+            const badge = card.querySelector(".score");
+            if (volunteer) badge.textContent = role.score + "/4 match";
+            else if (role.charityId === user.id) badge.textContent = "Your role";
+            else badge.hidden = true;
             card.querySelector(".location").textContent = role.location;
             card.querySelector(".commitment").textContent = role.commitment;
             card.setAttribute("aria-pressed", "false");
@@ -93,7 +104,7 @@ function setup_results(page, roles, user_id, role_id) {
         selected.focus();
     });
 
-    setup_filters(roles, render);
+    setup_filters(roles, render, volunteer);
     render(roles, role_id);
 }
 
@@ -133,14 +144,24 @@ export default function main() {
         if (role_id) next.searchParams.set("role", role_id);
         return window.location.replace(next);
     }
-    if (user.type !== "volunteer") return window.location.replace("/profile.html");
-
-    const profile = get_profile(user.id);
-    if (!profile) throw_page_error(FILENAME, main.name, "Missing volunteer profile");
-
     const page = document.getElementById("opportunities");
-    setup_results(page, get_opportunities(profile), user.id, role_id);
-    setup_support(user.id);
+    for (const intro of page.querySelectorAll("[data-account]")) {
+        intro.hidden = intro.dataset.account !== user.type;
+    }
+
+    if (user.type === "volunteer") {
+        setup_support(user.id);
+    } else if (["charity", "business", "admin"].includes(user.type)) {
+        page.querySelector("h1").textContent = "Opportunities across Birmingham";
+        for (const field of page.querySelectorAll("[data-volunteer]")) field.remove();
+        page.querySelector(".tabs").hidden = false;
+        setup_tabs(page);
+        setup_goods(user, document.getElementById("exchange"));
+    } else {
+        throw_page_error(FILENAME, main.name, "Unknown account type");
+    }
+
+    setup_results(page, get_opportunities(user), user, role_id);
     page.hidden = false;
 
     function check_session(event) {

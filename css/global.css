@@ -244,3 +244,101 @@ h6 { font-size: clamp(1rem, 1.2vw, 1.125rem); }
     padding-right: 4.75rem;
   }
 }
+
+/* Profile and opportunity tabs */
+.tabs {
+  display: flex;
+  gap: 1.75rem;
+  margin: 1.25rem 0 1.75rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--lb-grey);
+}
+
+.tabs button {
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 0.75rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tabs [aria-pressed="true"] {
+  border-color: var(--lb-red);
+  color: var(--lb-dark-red);
+}
+
+/* Surplus goods */
+.goods-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.goods-panels h3 {
+  margin-bottom: 1rem;
+}
+
+#offer .actions {
+  justify-content: flex-start;
+}
+
+.exchange > [role="status"]:not(:empty) {
+  margin-bottom: 1rem;
+}
+
+.listing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+#business-goods .listing,
+.listing + .listing {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.listing + .listing {
+  margin-top: 1rem;
+}
+
+.listing strong,
+.listing a {
+  grid-column: 1 / -1;
+}
+
+.listing p {
+  color: var(--lb-grey);
+  font-size: 0.9375rem;
+}
+
+.listing .badge {
+  white-space: normal;
+  max-width: 15rem;
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .goods-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  #goods-list .listing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #goods-list .badge {
+    justify-self: start;
+    margin-left: 0;
+  }
+
+  #business-goods .badge {
+    max-width: 9rem;
+  }
+}

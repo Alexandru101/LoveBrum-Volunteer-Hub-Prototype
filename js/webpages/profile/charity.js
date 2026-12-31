@@ -3,7 +3,7 @@ import {
     get_profile, get_user, update_account, update_profile, get_roles_by_charity,
     get_applications_for_role, set_application_status, add_role, close_role
 } from "../../services/storage.js";
-import { setup_fields } from "./fields.js";
+import { setup_fields } from "../../components/fields.js";
 import save from "../../components/save.js";
 
 const FILENAME = new URL(import.meta.url).pathname.split("/").pop();
