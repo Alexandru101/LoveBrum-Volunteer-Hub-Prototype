@@ -81,6 +81,7 @@ function setup_results(page, roles, user, role_id) {
             card.querySelector(".title").textContent = role.title;
             const badge = card.querySelector(".score");
             if (volunteer) badge.textContent = role.score + "/4 match";
+            else if (user.type === "business") badge.textContent = role.needed + " needed";
             else if (role.charityId === user.id) badge.textContent = "Your role";
             else badge.hidden = true;
             card.querySelector(".location").textContent = role.location;
@@ -145,14 +146,16 @@ export default function main() {
         return window.location.replace(next);
     }
     const page = document.getElementById("opportunities");
-    for (const intro of page.querySelectorAll("[data-account]")) {
-        intro.hidden = intro.dataset.account !== user.type;
+    for (const element of page.querySelectorAll("[data-account]")) {
+        element.hidden = element.dataset.account !== user.type;
     }
 
     if (user.type === "volunteer") {
         setup_support(user.id);
     } else if (["charity", "business", "admin"].includes(user.type)) {
-        page.querySelector("h1").textContent = "Opportunities across Birmingham";
+        const business = user.type === "business";
+        page.querySelector("h1").textContent = business ? "Opportunities for your team" : "Opportunities across Birmingham";
+        if (business) page.querySelector('[aria-controls="browse"]').textContent = "Team volunteering";
         for (const field of page.querySelectorAll("[data-volunteer]")) field.remove();
         page.querySelector(".tabs").hidden = false;
         setup_tabs(page);

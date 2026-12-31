@@ -25,7 +25,10 @@
                     Browse volunteer roles or claim donated goods for your charity.
                     <a href="/profile.html#post-role">Post a new role</a>
                 </p>
-                <p data-account="business" hidden>Find roles for your team or offer spare items to local charities.</p>
+                <p data-account="business" hidden>
+                    Share roles with colleagues or donate surplus goods to local charities.
+                    <a href="/profile.html#team">View team hours</a>
+                </p>
                 <p data-account="admin" hidden>Review open volunteer roles and donations across the city.</p>
                 <div class="heart" aria-hidden="true">
                     <svg viewBox="0 0 90 74" width="90" height="74">
@@ -134,6 +137,12 @@
                                 <dd id="needed"></dd>
                             </div>
                         </dl>
+
+                        <div id="share-role" data-account="business" hidden>
+                            <button type="button" class="link link-primary">Copy role details</button>
+                            <p role="status">Each colleague applies with their own volunteer account.</p>
+                            <textarea aria-label="Role details and link" rows="5" readonly hidden></textarea>
+                        </div>
 
                         <h3 id="matches-title" data-volunteer>How this role matches your preferences</h3>
                         <ul id="matches" aria-labelledby="matches-title" data-volunteer>
